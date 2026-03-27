@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leavenworth Family Trip 莱文沃思家庭小旅行</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Lora', serif; background: #1a1208; min-height: 100vh; padding: 20px 12px 40px; }
+
+  .page-title { text-align: center; color: #e8c97a; font-family: 'Playfair Display', serif; font-size: clamp(18px, 4vw, 28px); font-weight: 900; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .page-subtitle { text-align: center; color: #b8935a; font-family: 'Noto Serif SC', serif; font-size: clamp(13px, 2.5vw, 17px); margin-bottom: 6px; }
+  .hotel-badge { text-align: center; color: #8a7055; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab { padding: 8px 18px; border-radius: 30px; border: 1.5px solid #5a3e20; background: transparent; color: #b8935a; font-family: 'Playfair Display', serif; font-size: 13px; cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+  .tab:hover { border-color: #e8c97a; color: #e8c97a; }
+  .tab.active { background: #e8c97a; border-color: #e8c97a; color: #1a1208; font-weight: 700; }
+
+  .agenda-container { display: none; max-width: 780px; margin: 0 auto; }
+  .agenda-container.visible { display: block; }
+
+  .mode-header { text-align: center; margin-bottom: 20px; }
+  .mode-title-en { font-family: 'Playfair Display', serif; font-size: clamp(20px, 4vw, 30px); font-weight: 900; color: #e8c97a; line-height: 1.2; }
+  .mode-title-zh { font-family: 'Noto Serif SC', serif; font-size: clamp(16px, 3vw, 22px); color: #d4a85a; margin-top: 3px; }
+  .mode-desc { font-size: 13px; color: #8a7055; font-style: italic; margin-top: 6px; }
+
+  .days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 560px) { .days-grid { grid-template-columns: 1fr; } }
+
+  .day-card { background: #231808; border: 1px solid #3a2810; border-radius: 16px; overflow: hidden; }
+  .day-header { padding: 14px 16px 10px; border-bottom: 1px solid #3a2810; background: linear-gradient(135deg, #2e1e0a, #1e1005); }
+  .day-label { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: #e8c97a; letter-spacing: 0.05em; }
+  .day-label-zh { font-family: 'Noto Serif SC', serif; font-size: 13px; color: #b8935a; margin-top: 1px; }
+
+  .timeline { padding: 14px 16px; }
+  .event { display: flex; gap: 10px; margin-bottom: 13px; align-items: flex-start; }
+  .event:last-child { margin-bottom: 0; }
+  .event-time { min-width: 52px; font-size: 11px; color: #b8935a; letter-spacing: 0.04em; padding-top: 2px; font-weight: 600; }
+  .event-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .dot-food { background: #e8a050; }
+  .dot-activity { background: #6ab8a0; }
+  .dot-travel { background: #8a7055; }
+  .dot-hotel { background: #e8c97a; }
+
+  .event-name { font-size: 13px; color: #e8d8b8; font-weight: 600; line-height: 1.3; }
+  .event-name-zh { font-family: 'Noto Serif SC', serif; font-size: 11.5px; color: #a08870; margin-top: 1px; line-height: 1.4; }
+  .event-tip { font-size: 11px; color: #6a5840; font-style: italic; margin-top: 2px; line-height: 1.4; }
+
+  .map-link { display: inline-block; margin-top: 4px; font-size: 11px; color: #6ab8a0; text-decoration: none; }
+  .map-link:hover { color: #e8c97a; text-decoration: underline; }
+
+  .energy-tips { margin-top: 16px; padding: 14px 16px; background: #1e1208; border-radius: 12px; border: 1px dashed #3a2810; }
+  .tips-title { font-family: 'Playfair Display', serif; font-size: 13px; color: #e8c97a; margin-bottom: 8px; }
+  .tip-row { font-size: 12px; color: #8a7055; line-height: 1.8; }
+  .tip-row span { color: #b8935a; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; padding: 12px 16px; background: #1e1208; border-radius: 12px; border: 1px solid #2e1e0a; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8a7055; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="page-title">🏔️ Leavenworth Family Getaway</div>
+<div class="page-subtitle">莱文沃思家庭小旅行</div>
+<div class="hotel-badge">Hampton Inn & Suites · 2 Days 1 Night · Jason's Family of 4</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchMode('full', this)">🦁 Full Energy 元气满满</button>
+  <button class="tab" onclick="switchMode('mid', this)">🌿 Mid Energy 舒适节奏</button>
+  <button class="tab" onclick="switchMode('chill', this)">🛋️ Low Energy 躺平模式</button>
+</div>
+
+<!-- ── FULL ENERGY ── -->
+<div class="agenda-container visible" id="mode-full">
+  <div class="mode-header">
+    <div class="mode-title-en">Full Energy Adventure</div>
+    <div class="mode-title-zh">元气大爆发版</div>
+    <div class="mode-desc">Max activities · Best for clear weather · Book Adventure Park & Reindeer Farm in advance</div>
+  </div>
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Saturday</div><div class="day-label-zh">第一天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive from Sammamish (~2 hrs)</div>
+          <div class="event-name-zh">从家出发，约2小时车程</div>
+          <div class="event-tip">Snacks & playlist ready for Ethan 🎵</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Leavenworth Reindeer Farm</div>
+          <div class="event-name-zh">莱文沃思驯鹿农场</div>
+          <div class="event-tip">Ethan will LOVE feeding reindeer · ~1 hr</div>
+          <a class="map-link" href="https://maps.google.com/?q=Leavenworth+Reindeer+Farm+10395+Chumstick+Hwy+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: München Haus</div>
+          <div class="event-name-zh">午餐：慕尼黑啤酒屋</div>
+          <div class="event-tip">Outdoor beer garden · bratwurst · pretzels</div>
+          <a class="map-link" href="https://maps.google.com/?q=Munchen+Haus+709+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Leavenworth Adventure Park</div>
+          <div class="event-name-zh">莱文沃思冒险公园</div>
+          <div class="event-tip">Alpine coaster! Book online · Check age/height for Ethan</div>
+          <a class="map-link" href="https://maps.google.com/?q=Leavenworth+Adventure+Park+9342+Icicle+Rd+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Hampton Inn & Suites</div>
+          <div class="event-name-zh">入住Hampton Inn</div>
+          <div class="event-tip">Pool + hot tub — great for tired little legs!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hampton+Inn+Suites+Leavenworth+301+Ward+Strasse+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Front Street & Nutcracker Museum</div>
+          <div class="event-name-zh">主街散步 + 胡桃夹子博物馆</div>
+          <div class="event-tip">Bavarian village vibes · Shop for souvenirs</div>
+          <a class="map-link" href="https://maps.google.com/?q=Leavenworth+Nutcracker+Museum+735+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Andreas Keller</div>
+          <div class="event-name-zh">晚餐：安德烈斯地窖餐厅</div>
+          <div class="event-tip">Classic German cellar atmosphere · Reserve ahead!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Andreas+Keller+Restaurant+829+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Sunday</div><div class="day-label-zh">第二天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">7:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店自助早餐</div>
+          <div class="event-tip">Waffles & eggs included · Fuel up!</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Enchantment Park Trail</div>
+          <div class="event-name-zh">魔幻公园晨间徒步</div>
+          <div class="event-tip">Flat river trail · Stroller-friendly · Beautiful spring views</div>
+          <a class="map-link" href="https://maps.google.com/?q=Enchantment+Park+300+Enchantment+Park+Way+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Bavarian Walking Tour</div>
+          <div class="event-name-zh">巴伐利亚历史步行导览</div>
+          <div class="event-tip">Town history + wine/chocolate tasting · 5★ rated</div>
+          <a class="map-link" href="https://maps.google.com/?q=Bavarian+Walking+Tours+321+9th+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Yodelin Broth Co.</div>
+          <div class="event-name-zh">午餐：悠德林汤品公司</div>
+          <div class="event-tip">Artisan soups & bowls · Cozy, healthy option</div>
+          <a class="map-link" href="https://maps.google.com/?q=Yodelin+Broth+Company+633+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Waterfront Park & River Walk</div>
+          <div class="event-name-zh">滨河公园漫步</div>
+          <div class="event-tip">Wenatchee River walk · Playground for Ethan</div>
+          <a class="map-link" href="https://maps.google.com/?q=Waterfront+Park+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive Home</div>
+          <div class="event-name-zh">驱车回家</div>
+          <div class="event-tip">Ethan naps in car 😴 · Arrive ~6 PM</div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Full Energy Mode</div>
+    <div class="tip-row">
+      <span>Book ahead:</span> Adventure Park coaster, Reindeer Farm tour, Andreas Keller dinner<br>
+      <span>With Ethan:</span> Pack carrier/stroller · snacks · layers for mountain weather<br>
+      <span>妈妈注意：</span> 孕晚期请跳过冒险公园，选择散步和博物馆
+    </div>
+  </div>
+</div>
+
+<!-- ── MID ENERGY ── -->
+<div class="agenda-container" id="mode-mid">
+  <div class="mode-header">
+    <div class="mode-title-en">Comfortable Pace</div>
+    <div class="mode-title-zh">舒适节奏版</div>
+    <div class="mode-desc">Relaxed but fulfilling · Fewer bookings needed · Ideal for pregnancy comfort</div>
+  </div>
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Saturday</div><div class="day-label-zh">第一天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive from Sammamish</div>
+          <div class="event-name-zh">出发，约2小时</div>
+          <div class="event-tip">Easy morning start · No rush</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:15 AM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Drop Bags at Hampton Inn</div>
+          <div class="event-name-zh">寄存行李</div>
+          <div class="event-tip">Check-in at 3 PM · They'll hold luggage</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hampton+Inn+Suites+Leavenworth+301+Ward+Strasse+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Rhein Haus Beer Garden</div>
+          <div class="event-name-zh">午餐：莱茵屋啤酒花园</div>
+          <div class="event-tip">Outdoor fire pits · Pretzel board · Relaxed vibe</div>
+          <a class="map-link" href="https://maps.google.com/?q=Rhein+Haus+Leavenworth+707+US+Hwy+2+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Front Street Stroll & Shopping</div>
+          <div class="event-name-zh">主街闲逛 + 购物</div>
+          <div class="event-tip">Toy shops, Christmas decor, gelato for Ethan 🍦</div>
+          <a class="map-link" href="https://maps.google.com/?q=Front+Street+Park+820+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Nutcracker Museum</div>
+          <div class="event-name-zh">胡桃夹子博物馆</div>
+          <div class="event-tip">30–45 min · Only $6 · Surprisingly fascinating</div>
+          <a class="map-link" href="https://maps.google.com/?q=Leavenworth+Nutcracker+Museum+735+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in + Pool Time</div>
+          <div class="event-name-zh">入住 + 游泳池时间</div>
+          <div class="event-tip">Indoor pool · Hot tub · Ethan goes wild 🏊</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Larch Handcrafted Pasta</div>
+          <div class="event-name-zh">晚餐：拉奇手工意面餐厅</div>
+          <div class="event-tip">Romantic & cozy · Reserve ahead · Best food in town</div>
+          <a class="map-link" href="https://maps.google.com/?q=Larch+Handcrafted+Pasta+214+8th+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Sunday</div><div class="day-label-zh">第二天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Take your time · No schedule pressure</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Reindeer Farm Visit</div>
+          <div class="event-name-zh">驯鹿农场</div>
+          <div class="event-tip">Ethan feeds reindeer 🦌 · Educational & magical · 1 hr</div>
+          <a class="map-link" href="https://maps.google.com/?q=Leavenworth+Reindeer+Farm+10395+Chumstick+Hwy+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Waterfront & Enchantment Park Walk</div>
+          <div class="event-name-zh">滨河 + 魔幻公园轻松散步</div>
+          <div class="event-tip">Flat paths · River views · Playground break</div>
+          <a class="map-link" href="https://maps.google.com/?q=Enchantment+Park+300+Enchantment+Park+Way+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Yodelin Broth Co.</div>
+          <div class="event-name-zh">午餐：悠德林汤品公司</div>
+          <div class="event-tip">Fresh & healthy · Great for all</div>
+          <a class="map-link" href="https://maps.google.com/?q=Yodelin+Broth+Company+633+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Last Stroll + Souvenirs</div>
+          <div class="event-name-zh">最后逛街，买手信</div>
+          <div class="event-tip">German chocolates & Christmas ornaments</div>
+          <a class="map-link" href="https://maps.google.com/?q=Front+Street+Park+820+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive Home</div>
+          <div class="event-name-zh">驾车回家</div>
+          <div class="event-tip">Back by ~5 PM · Relaxed & recharged 🙌</div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Comfortable Pace</div>
+    <div class="tip-row">
+      <span>Best choice for:</span> Pregnancy-safe comfort, Ethan's nap schedule, no stress<br>
+      <span>Book ahead:</span> Larch dinner (very popular!) · Reindeer Farm tour<br>
+      <span>适合人群：</span> 孕期妈妈、带幼儿家庭、想放松不想赶行程的大家
+    </div>
+  </div>
+</div>
+
+<!-- ── LOW ENERGY ── -->
+<div class="agenda-container" id="mode-chill">
+  <div class="mode-header">
+    <div class="mode-title-en">Low-Key & Slow</div>
+    <div class="mode-title-zh">躺平慢游版</div>
+    <div class="mode-desc">Zero pressure · Just vibes · Perfect if tired or weather is bad</div>
+  </div>
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Saturday</div><div class="day-label-zh">第一天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Leisurely Drive Over</div>
+          <div class="event-name-zh">悠闲出发</div>
+          <div class="event-tip">Stop at Safeway for snacks if needed</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: München Haus</div>
+          <div class="event-name-zh">午餐：慕尼黑户外啤酒屋</div>
+          <div class="event-tip">Grab a bench outside · No reservation needed</div>
+          <a class="map-link" href="https://maps.google.com/?q=Munchen+Haus+709+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Slow Walk Down Front Street</div>
+          <div class="event-name-zh">主街慢逛</div>
+          <div class="event-tip">Pop into shops · Ice cream stop 🍦</div>
+          <a class="map-link" href="https://maps.google.com/?q=Front+Street+Park+820+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in & Rest</div>
+          <div class="event-name-zh">入住，休息充电</div>
+          <div class="event-tip">Nap time for everyone · Hot tub for parents 🛁</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hampton+Inn+Suites+Leavenworth+301+Ward+Strasse+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Early Dinner: Andreas Keller</div>
+          <div class="event-name-zh">早晚餐：安德烈斯地窖餐厅</div>
+          <div class="event-tip">Cozy basement atmosphere · Go early to avoid wait</div>
+          <a class="map-link" href="https://maps.google.com/?q=Andreas+Keller+Restaurant+829+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Evening Lights + Early Bedtime</div>
+          <div class="event-name-zh">散步赏灯 + 早早休息</div>
+          <div class="event-tip">Bavarian Christmas lights · Back by 8:30 for Ethan</div>
+        </div></div>
+
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Sunday</div><div class="day-label-zh">第二天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Brunch: Bear Bear Café</div>
+          <div class="event-name-zh">早午餐：小熊咖啡馆</div>
+          <div class="event-tip">Cozy local gem · French toast & latkes · Arrive early</div>
+          <a class="map-link" href="https://maps.google.com/?q=Bear+Bear+923+Commercial+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Waterfront Park Walk</div>
+          <div class="event-name-zh">滨河公园散步</div>
+          <div class="event-tip">Flat & easy · Wenatchee River views · No rush</div>
+          <a class="map-link" href="https://maps.google.com/?q=Waterfront+Park+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Nutcracker Museum (optional)</div>
+          <div class="event-name-zh">胡桃夹子博物馆（可选）</div>
+          <div class="event-tip">Only 30 min · $6 · Worth it if energy allows</div>
+          <a class="map-link" href="https://maps.google.com/?q=Leavenworth+Nutcracker+Museum+735+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Light Lunch / Bakery</div>
+          <div class="event-name-zh">轻午餐，随便吃点</div>
+          <div class="event-tip">Grab pretzels or sandwiches to go</div>
+          <a class="map-link" href="https://maps.google.com/?q=Front+Street+Park+820+Front+St+Leavenworth+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Head Home Early — Refreshed!</div>
+          <div class="event-name-zh">早点回家，元气满满</div>
+          <div class="event-tip">Back by ~4 PM · Plenty of rest before the week</div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Low-Key Mode</div>
+    <div class="tip-row">
+      <span>No advance bookings needed</span> — everything here is walk-in friendly<br>
+      <span>Best for:</span> Rainy days, tired third trimester days, Ethan is cranky mode<br>
+      <span>记住：</span> 就算什么都不做，在巴伐利亚小镇发呆也是很治愈的 ☕
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e8a050"></div>Food / 餐饮</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6ab8a0"></div>Activity / 活动</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8a7055"></div>Travel / 交通</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8c97a"></div>Hotel / 酒店</div>
+</div>
+
+<script>
+function switchMode(mode, el) {
+  document.querySelectorAll('.agenda-container').forEach(function(c) { c.classList.remove('visible'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('mode-' + mode).classList.add('visible');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

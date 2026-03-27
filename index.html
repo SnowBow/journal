@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Travel Journal 家庭旅行日记</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Lora', serif;
+    background: #1a1208;
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+    color: #e8d8b8;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    color: #e8c97a;
+    letter-spacing: 0.04em;
+  }
+  .header .subtitle {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(16px, 3vw, 22px);
+    color: #b8935a;
+    margin-top: 4px;
+  }
+  .header .tagline {
+    font-size: 14px;
+    color: #6a5840;
+    font-style: italic;
+    margin-top: 10px;
+  }
+
+  .trips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .trip-card {
+    background: #231808;
+    border: 1px solid #3a2810;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .trip-card:hover {
+    transform: translateY(-4px);
+    border-color: #e8c97a;
+  }
+
+  .trip-card .card-banner {
+    height: 8px;
+    background: linear-gradient(90deg, #e8c97a, #6ab8a0, #e8a050);
+  }
+
+  .trip-card .card-body {
+    padding: 24px;
+  }
+
+  .trip-card .card-emoji {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+
+  .trip-card .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #e8c97a;
+    line-height: 1.3;
+  }
+
+  .trip-card .card-title-zh {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    color: #b8935a;
+    margin-top: 2px;
+  }
+
+  .trip-card .card-meta {
+    font-size: 12px;
+    color: #6a5840;
+    margin-top: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .trip-card .card-desc {
+    font-size: 14px;
+    color: #8a7055;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 60px;
+    font-size: 12px;
+    color: #3a2810;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🗺️ Family Travel Journal</h1>
+  <div class="subtitle">家庭旅行日记</div>
+  <div class="tagline">Our adventures, one trip at a time</div>
+</div>
+
+<div class="trips-grid">
+
+  <a class="trip-card" href="trips/leavenworth-family-trip.html">
+    <div class="card-banner"></div>
+    <div class="card-body">
+      <div class="card-emoji">🏔️</div>
+      <div class="card-title">Leavenworth Family Getaway</div>
+      <div class="card-title-zh">莱文沃思家庭小旅行</div>
+      <div class="card-meta">2 Days 1 Night · Hampton Inn & Suites</div>
+      <div class="card-desc">Bavarian village charm with three energy modes — full adventure, comfortable pace, or low-key vibes. Reindeer farm, German food, and mountain walks.</div>
+    </div>
+  </a>
+
+  <!-- To add a new trip:
+       1. Drop your trip HTML file into the trips/ folder
+       2. Copy a <a class="trip-card"> block above and update:
+          - href to point to your new file
+          - emoji, title, subtitle, meta, and description
+       3. Commit and push — GitHub Pages will update automatically -->
+
+</div>
+
+<div class="footer">Jason's Family Travel Journal</div>
+
+</body>
+</html>
