@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>Leavenworth Family Trip 莱文沃思家庭小旅行</name>
+  <description>Attractions, restaurants, and hotel for Jason's family trip to Leavenworth, WA</description>
+
+  <Style id="hotel">
+    <IconStyle><color>ff00c9e8</color><scale>1.2</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/ylw-blank.png</href></Icon></IconStyle>
+  </Style>
+  <Style id="attraction">
+    <IconStyle><color>ff00b86a</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/grn-blank.png</href></Icon></IconStyle>
+  </Style>
+  <Style id="restaurant">
+    <IconStyle><color>ff0050e8</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/red-blank.png</href></Icon></IconStyle>
+  </Style>
+
+  <Folder>
+    <name>🟡 Hotel 酒店</name>
+    <Placemark>
+      <name>Hampton Inn &amp; Suites</name>
+      <description><![CDATA[<b>汉普顿酒店</b><br>⭐ 4.4 · Hilton Diamond property<br>Pool + hot tub — great for tired little legs!<br>🅿️ Free hotel parking lot<br><a href="https://maps.google.com/?q=Hampton+Inn+Suites+Leavenworth+301+Ward+Strasse+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#hotel</styleUrl>
+      <Point><coordinates>-120.6615,47.5963,0</coordinates></Point>
+    </Placemark>
+  </Folder>
+
+  <Folder>
+    <name>🟢 Attractions 景点</name>
+    <Placemark>
+      <name>Leavenworth Reindeer Farm 驯鹿农场</name>
+      <description><![CDATA[<b>🔴 Must-do</b> · ⭐ 4.7<br>👶 Ethan: ⭐⭐⭐ Loves it<br>🤰 Pregnancy: ⭐⭐⭐ Easy<br>⏱ 1 hr<br><br>Book online ahead. Tours every 30 min. Feeding included. Dress warm — outdoor.<br>🅿️ Free lot on site<br><a href="https://maps.google.com/?q=Leavenworth+Reindeer+Farm+10395+Chumstick+Hwy+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.6295,47.6230,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Leavenworth Adventure Park 冒险公园</name>
+      <description><![CDATA[<b>🔴 Must-do</b> · ⭐ 4.5<br>👶 Ethan: ⭐⭐ Height req<br>🤰 Pregnancy: ⭐ Skip coaster<br>⏱ 1.5 hr<br><br>Book coaster online. Check Ethan's height/age limits. Cora skip alpine coaster — bumpy ride. Playground area is safe for all.<br>🅿️ Free lot on site<br><a href="https://maps.google.com/?q=Leavenworth+Adventure+Park+9342+Icicle+Rd+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.7010,47.5710,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Nutcracker Museum 胡桃夹子博物馆</name>
+      <description><![CDATA[<b>🟡 Nice-to-have</b> · ⭐ 4.5<br>👶 Ethan: ⭐⭐ Fun but short<br>🤰 Pregnancy: ⭐⭐⭐ Indoor, easy<br>⏱ 30-45 min<br><br>Only $6/person. No stroller inside — narrow aisles. Walk-in OK.<br>🅿️ Public lot on 9th St<br><a href="https://maps.google.com/?q=Leavenworth+Nutcracker+Museum+735+Front+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.6610,47.5963,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Enchantment Park Trail 魔幻公园步道</name>
+      <description><![CDATA[<b>🟡 Nice-to-have</b> · ⭐ 4.6<br>👶 Ethan: ⭐⭐⭐ Stroller OK<br>🤰 Pregnancy: ⭐⭐⭐ Flat path<br>⏱ 1-1.5 hr<br><br>Flat river trail, fully stroller-friendly. Beautiful spring/summer views. Free.<br>🅿️ Park lot at trailhead<br><a href="https://maps.google.com/?q=Enchantment+Park+300+Enchantment+Park+Way+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.6590,47.5920,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Waterfront Park 滨河公园</name>
+      <description><![CDATA[<b>🟡 Nice-to-have</b> · ⭐ 4.5<br>👶 Ethan: ⭐⭐⭐ Playground!<br>🤰 Pregnancy: ⭐⭐⭐ Flat, benches<br>⏱ 45 min-1 hr<br><br>Playground + river views. Great for Ethan to burn energy before meals.<br>🅿️ Street parking on Commercial St<br><a href="https://maps.google.com/?q=Waterfront+Park+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.6575,47.5955,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Front Street 主街</name>
+      <description><![CDATA[<b>🔴 Must-do</b> · ⭐ 4.7<br>👶 Ethan: ⭐⭐ Toy shops<br>🤰 Pregnancy: ⭐⭐⭐ Flat, benches<br>⏱ 1-2 hr<br><br>Bavarian architecture, souvenir shops, Christmas store. Gelato for Ethan. Gets crowded on weekends — go early.<br>🅿️ Public lot on 9th St<br><a href="https://maps.google.com/?q=Front+Street+Park+820+Front+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.6608,47.5960,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Bavarian Walking Tour 巴伐利亚步行导览</name>
+      <description><![CDATA[<b>🟢 If time</b> · ⭐ 4.8<br>👶 Ethan: ⭐ May get bored<br>🤰 Pregnancy: ⭐⭐ Walking 1.5hr<br>⏱ 1.5 hr<br><br>Wine + chocolate tasting included. Better without Ethan if possible. 5★ rated tour.<br>🅿️ Public lot on 9th St<br><a href="https://maps.google.com/?q=Bavarian+Walking+Tours+321+9th+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#attraction</styleUrl>
+      <Point><coordinates>-120.6625,47.5975,0</coordinates></Point>
+    </Placemark>
+  </Folder>
+
+  <Folder>
+    <name>🟠 Restaurants 餐厅</name>
+    <Placemark>
+      <name>München Haus 慕尼黑啤酒屋</name>
+      <description><![CDATA[<b>🔴 Must-do</b> · ⭐ 4.5<br>👶 Ethan: ⭐⭐⭐ Outdoor, casual<br>🤰 Pregnancy: ⭐⭐⭐ Open air<br>⏱ 45 min<br><br>No reservation needed. Outdoor beer garden. Bratwurst + pretzels. Order at counter. Kid-friendly seating.<br>🅿️ Front St lot<br><a href="https://maps.google.com/?q=Munchen+Haus+709+Front+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#restaurant</styleUrl>
+      <Point><coordinates>-120.6612,47.5958,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Andreas Keller 安德烈斯地窖餐厅</name>
+      <description><![CDATA[<b>🔴 Must-do</b> · ⭐ 4.4<br>👶 Ethan: ⭐⭐ Cellar setting<br>🤰 Pregnancy: ⭐⭐⭐ Seated, comfy<br>⏱ 1-1.5 hr<br><br>⚠️ Reserve ahead! Classic German cellar. Can be noisy/fun. Go early (5:30 PM) to avoid wait. Schnitzel is a must.<br>🅿️ Front St lot<br><a href="https://maps.google.com/?q=Andreas+Keller+Restaurant+829+Front+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#restaurant</styleUrl>
+      <Point><coordinates>-120.6598,47.5961,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Rhein Haus Beer Garden 莱茵屋</name>
+      <description><![CDATA[<b>🟡 Nice-to-have</b> · ⭐ 4.3<br>👶 Ethan: ⭐⭐⭐ Fire pits, space<br>🤰 Pregnancy: ⭐⭐⭐ Relaxed vibe<br>⏱ 1 hr<br><br>Outdoor fire pits. Great pretzel board. Spacious. Walk-in OK.<br>🅿️ Own parking lot<br><a href="https://maps.google.com/?q=Rhein+Haus+Leavenworth+707+US+Hwy+2+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#restaurant</styleUrl>
+      <Point><coordinates>-120.6692,47.5948,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Larch Handcrafted Pasta 拉奇手工意面</name>
+      <description><![CDATA[<b>🔴 Must-do</b> · ⭐ 4.7<br>👶 Ethan: ⭐⭐ Upscale, quiet<br>🤰 Pregnancy: ⭐⭐⭐ Best food in town<br>⏱ 1.5 hr<br><br>⚠️ Must reserve well ahead — very popular! Best restaurant in Leavenworth. Romantic. Dinner only.<br>🅿️ Street parking on 8th St<br><a href="https://maps.google.com/?q=Larch+Handcrafted+Pasta+214+8th+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#restaurant</styleUrl>
+      <Point><coordinates>-120.6625,47.5975,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Yodelin Broth Co. 悠德林汤品</name>
+      <description><![CDATA[<b>🟡 Nice-to-have</b> · ⭐ 4.6<br>👶 Ethan: ⭐⭐⭐ Healthy bowls<br>🤰 Pregnancy: ⭐⭐⭐ Nutritious<br>⏱ 30 min<br><br>Artisan soups &amp; bowls. Quick service. Cozy &amp; healthy. Good pregnancy-friendly option.<br>🅿️ Front St lot<br><a href="https://maps.google.com/?q=Yodelin+Broth+Company+633+Front+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#restaurant</styleUrl>
+      <Point><coordinates>-120.6605,47.5959,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Bear Bear Café 小熊咖啡馆</name>
+      <description><![CDATA[<b>🟢 If time</b> · ⭐ 4.5<br>👶 Ethan: ⭐⭐⭐ French toast!<br>🤰 Pregnancy: ⭐⭐⭐ Cozy, seated<br>⏱ 45 min<br><br>Local gem. French toast &amp; latkes. Arrive early — small space, can have a wait.<br>🅿️ Commercial St parking<br><a href="https://maps.google.com/?q=Bear+Bear+923+Commercial+St+Leavenworth+WA">Open in Google Maps</a>]]></description>
+      <styleUrl>#restaurant</styleUrl>
+      <Point><coordinates>-120.6580,47.5968,0</coordinates></Point>
+    </Placemark>
+  </Folder>
+
+</Document>
+</kml>
