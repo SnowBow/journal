@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Maps 旅行地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Noto Sans SC', sans-serif; background: #1a1208; }
+  #map { width: 100%; height: 100vh; }
+
+  .tabs {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 1000; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    background: rgba(26,18,8,0.85); padding: 8px 12px; border-radius: 30px;
+    backdrop-filter: blur(8px); border: 1px solid #3a2810;
+  }
+  .tab {
+    padding: 6px 14px; border-radius: 20px; border: 1.5px solid #5a3e20;
+    background: transparent; color: #b8935a; font-family: inherit;
+    font-size: 12px; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .tab:hover { border-color: #e8c97a; color: #e8c97a; }
+  .tab.active { background: #e8c97a; border-color: #e8c97a; color: #1a1208; font-weight: 600; }
+
+  .legend-box {
+    position: absolute; bottom: 24px; left: 12px; z-index: 1000;
+    background: rgba(26,18,8,0.9); padding: 10px 14px; border-radius: 12px;
+    border: 1px solid #3a2810; backdrop-filter: blur(8px);
+    font-size: 12px; color: #b8935a; line-height: 1.8;
+  }
+  .legend-box span { margin-right: 12px; }
+
+  .leaflet-popup-content-wrapper {
+    background: #231808 !important; color: #e8d8b8 !important;
+    border: 1px solid #3a2810 !important; border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+  }
+  .leaflet-popup-tip { background: #231808 !important; }
+  .leaflet-popup-content { font-family: 'Inter', 'Noto Sans SC', sans-serif; font-size: 13px; line-height: 1.6; }
+  .leaflet-popup-content a { color: #6ab8a0; }
+  .popup-title { font-weight: 600; color: #e8c97a; font-size: 14px; }
+  .popup-zh { color: #b8935a; font-size: 12px; }
+  .popup-meta { color: #8a7055; font-size: 11px; margin-top: 4px; }
+  .popup-note { color: #6a5840; font-size: 11px; font-style: italic; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" onclick="showDest('all', this)">All 全部</button>
+  <button class="tab" onclick="showDest('leavenworth', this)">🏔️ Leavenworth</button>
+  <button class="tab" onclick="showDest('sandiego', this)">🌊 San Diego</button>
+  <button class="tab" onclick="showDest('palmsprings', this)">🌴 Palm Springs</button>
+  <button class="tab" onclick="showDest('chelan', this)">🛶 Lake Chelan</button>
+</div>
+
+<div id="map"></div>
+
+<div class="legend-box">
+  <span>🟢 Attraction 景点</span>
+  <span>🟠 Restaurant 餐厅</span>
+  <span>🟡 Hotel 酒店</span>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var map = L.map('map', { zoomControl: true }).setView([39, -110], 5);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO',
+  maxZoom: 19
+}).addTo(map);
+
+function icon(color) {
+  return L.divIcon({
+    className: '',
+    html: '<div style="width:12px;height:12px;border-radius:50%;background:'+color+';border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4)"></div>',
+    iconSize: [12, 12], iconAnchor: [6, 6], popupAnchor: [0, -8]
+  });
+}
+var greenIcon = icon('#6ab8a0');
+var orangeIcon = icon('#e8a050');
+var yellowIcon = icon('#e8c97a');
+
+var places = [
+  // === LEAVENWORTH ===
+  // Hotels
+  { dest:'leavenworth', type:'hotel', lat:47.5963, lng:-120.6615, name:'Hampton Inn & Suites', zh:'汉普顿酒店', rating:'4.4', note:'Pool + hot tub. Hilton property.', maps:'https://maps.google.com/?q=Hampton+Inn+Suites+Leavenworth+301+Ward+Strasse+Leavenworth+WA' },
+  // Attractions
+  { dest:'leavenworth', type:'attraction', lat:47.6230, lng:-120.6295, name:'Leavenworth Reindeer Farm', zh:'驯鹿农场', rating:'4.7', note:'Book ahead. Ethan will love feeding reindeer.', maps:'https://maps.google.com/?q=Leavenworth+Reindeer+Farm+10395+Chumstick+Hwy+Leavenworth+WA' },
+  { dest:'leavenworth', type:'attraction', lat:47.5710, lng:-120.7010, name:'Leavenworth Adventure Park', zh:'冒险公园', rating:'4.5', note:'Alpine coaster. Check Ethan height req. Cora skip coaster.', maps:'https://maps.google.com/?q=Leavenworth+Adventure+Park+9342+Icicle+Rd+Leavenworth+WA' },
+  { dest:'leavenworth', type:'attraction', lat:47.5963, lng:-120.6610, name:'Nutcracker Museum', zh:'胡桃夹子博物馆', rating:'4.5', note:'$6/person. 30-45 min. No stroller inside.', maps:'https://maps.google.com/?q=Leavenworth+Nutcracker+Museum+735+Front+St+Leavenworth+WA' },
+  { dest:'leavenworth', type:'attraction', lat:47.5920, lng:-120.6590, name:'Enchantment Park Trail', zh:'魔幻公园步道', rating:'4.6', note:'Flat river trail. Stroller-friendly.', maps:'https://maps.google.com/?q=Enchantment+Park+300+Enchantment+Park+Way+Leavenworth+WA' },
+  { dest:'leavenworth', type:'attraction', lat:47.5955, lng:-120.6575, name:'Waterfront Park', zh:'滨河公园', rating:'4.5', note:'Playground for Ethan. River views.', maps:'https://maps.google.com/?q=Waterfront+Park+Leavenworth+WA' },
+  { dest:'leavenworth', type:'attraction', lat:47.5960, lng:-120.6608, name:'Front Street', zh:'主街', rating:'4.7', note:'Bavarian village shopping. Gets crowded on weekends.', maps:'https://maps.google.com/?q=Front+Street+Park+820+Front+St+Leavenworth+WA' },
+  // Restaurants
+  { dest:'leavenworth', type:'restaurant', lat:47.5958, lng:-120.6612, name:'München Haus', zh:'慕尼黑啤酒屋', rating:'4.5', note:'Outdoor beer garden. Bratwurst + pretzels. No reservation needed.', maps:'https://maps.google.com/?q=Munchen+Haus+709+Front+St+Leavenworth+WA' },
+  { dest:'leavenworth', type:'restaurant', lat:47.5961, lng:-120.6598, name:'Andreas Keller', zh:'安德烈斯地窖餐厅', rating:'4.4', note:'Reserve ahead! German cellar. Go early 5:30 PM.', maps:'https://maps.google.com/?q=Andreas+Keller+Restaurant+829+Front+St+Leavenworth+WA' },
+  { dest:'leavenworth', type:'restaurant', lat:47.5948, lng:-120.6692, name:'Rhein Haus Beer Garden', zh:'莱茵屋', rating:'4.3', note:'Outdoor fire pits. Pretzel board. Has own parking.', maps:'https://maps.google.com/?q=Rhein+Haus+Leavenworth+707+US+Hwy+2+Leavenworth+WA' },
+  { dest:'leavenworth', type:'restaurant', lat:47.5975, lng:-120.6625, name:'Larch Handcrafted Pasta', zh:'拉奇手工意面', rating:'4.7', note:'Must reserve! Best food in town. Romantic.', maps:'https://maps.google.com/?q=Larch+Handcrafted+Pasta+214+8th+St+Leavenworth+WA' },
+  { dest:'leavenworth', type:'restaurant', lat:47.5959, lng:-120.6605, name:'Yodelin Broth Co.', zh:'悠德林汤品', rating:'4.6', note:'Artisan soups. Quick, healthy. Great for pregnancy.', maps:'https://maps.google.com/?q=Yodelin+Broth+Company+633+Front+St+Leavenworth+WA' },
+  { dest:'leavenworth', type:'restaurant', lat:47.5968, lng:-120.6580, name:'Bear Bear Café', zh:'小熊咖啡馆', rating:'4.5', note:'Arrive early. French toast & latkes.', maps:'https://maps.google.com/?q=Bear+Bear+923+Commercial+St+Leavenworth+WA' },
+
+  // === SAN DIEGO ===
+  // Hotels
+  { dest:'sandiego', type:'hotel', lat:32.7095, lng:-117.1628, name:'Conrad San Diego', zh:'康莱德酒店', rating:'4.6', note:'Hilton Diamond. Waterfront luxury. Pool.', maps:'https://maps.google.com/?q=Conrad+San+Diego+675+L+St+San+Diego+CA' },
+  // Attractions
+  { dest:'sandiego', type:'attraction', lat:32.7353, lng:-117.1490, name:'San Diego Zoo', zh:'圣地亚哥动物园', rating:'4.7', note:'Book tickets online. Rent stroller. Bus tour saves legs. 4-5 hrs full.', maps:'https://maps.google.com/?q=San+Diego+Zoo+2920+Zoo+Dr+San+Diego+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.7137, lng:-117.1751, name:'USS Midway Museum', zh:'中途岛号航母', rating:'4.8', note:'Kids under 5 free. Some steep stairs — Cora skip lower decks.', maps:'https://maps.google.com/?q=USS+Midway+Museum+910+N+Harbor+Dr+San+Diego+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.8503, lng:-117.2729, name:'La Jolla Cove + Seals', zh:'拉霍亚海豹湾', rating:'4.7', note:'Go early for parking. Tide pools at low tide. Stroller on upper path only.', maps:'https://maps.google.com/?q=La+Jolla+Cove+1100+Coast+Blvd+La+Jolla+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.8662, lng:-117.2516, name:'Birch Aquarium', zh:'伯奇水族馆', rating:'4.6', note:'Touch tanks for kids. Free parking. Indoor A/C.', maps:'https://maps.google.com/?q=Birch+Aquarium+2300+Expedition+Way+La+Jolla+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.6811, lng:-117.1786, name:'Coronado Beach + Hotel del Coronado', zh:'科罗纳多海滩', rating:'4.8', note:'Wide flat sand. Walk through historic hotel lobby (free). Parking ~$30.', maps:'https://maps.google.com/?q=Hotel+del+Coronado+1500+Orange+Ave+Coronado+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.7318, lng:-117.1517, name:'Balboa Park', zh:'巴尔博亚公园', rating:'4.8', note:'Free gardens. Carousel $3. Fleet Science Center extra. Free parking lots.', maps:'https://maps.google.com/?q=Balboa+Park+1549+El+Prado+San+Diego+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.7314, lng:-117.1465, name:'Fleet Science Center', zh:'弗利特科学中心', rating:'4.5', note:'Kid Zone ages 0-5 perfect for Ethan. IMAX theater.', maps:'https://maps.google.com/?q=Fleet+Science+Center+1875+El+Prado+San+Diego+CA' },
+  { dest:'sandiego', type:'attraction', lat:32.7126, lng:-117.1728, name:'Seaport Village', zh:'海港村', rating:'4.4', note:'Carousel $4. First 2 hrs parking free with validation.', maps:'https://maps.google.com/?q=Seaport+Village+849+W+Harbor+Dr+San+Diego+CA' },
+  // Restaurants
+  { dest:'sandiego', type:'restaurant', lat:32.7115, lng:-117.1720, name:'Puesto', zh:'墨西哥海鲜', rating:'4.5', note:'Best tacos in SD. Kid menu. Reserve for dinner.', maps:'https://maps.google.com/?q=Puesto+789+W+Harbor+Dr+San+Diego+CA' },
+  { dest:'sandiego', type:'restaurant', lat:32.7225, lng:-117.1970, name:'Coasterra', zh:'海滨墨西哥餐厅', rating:'4.4', note:'Reserve for sunset table. Best sunset views. Free valet.', maps:'https://maps.google.com/?q=Coasterra+880+Harbor+Island+Dr+San+Diego+CA' },
+  { dest:'sandiego', type:'restaurant', lat:32.8497, lng:-117.2725, name:'The Taco Stand', zh:'塔可摊', rating:'4.7', note:'Casual counter. Cash or card. Lines on weekends.', maps:'https://maps.google.com/?q=The+Taco+Stand+621+Pearl+St+La+Jolla+CA' },
+  { dest:'sandiego', type:'restaurant', lat:32.7265, lng:-117.1706, name:'Juniper & Ivy', zh:'杜松与常春藤', rating:'4.5', note:'Reserve ahead. Top Chef restaurant. Date-night worthy.', maps:'https://maps.google.com/?q=Juniper+and+Ivy+2228+Kettner+Blvd+San+Diego+CA' },
+  { dest:'sandiego', type:'restaurant', lat:32.8505, lng:-117.2730, name:'Brockton Villa', zh:'拉霍亚早午餐', rating:'4.5', note:'Go early — long wait weekends. Famous Coast Toast. Steps at entrance.', maps:'https://maps.google.com/?q=Brockton+Villa+1235+Coast+Blvd+La+Jolla+CA' },
+  { dest:'sandiego', type:'restaurant', lat:32.6835, lng:-117.1735, name:'Coronado Brewing', zh:'科罗纳多啤酒厂', rating:'4.3', note:'Casual brewpub. No reservation needed. Root beer floats for Ethan.', maps:'https://maps.google.com/?q=Coronado+Brewing+Company+170+Orange+Ave+Coronado+CA' },
+  { dest:'sandiego', type:'restaurant', lat:32.7320, lng:-117.1510, name:'The Prado', zh:'巴尔博亚公园餐厅', rating:'4.3', note:'Inside Balboa Park. Latin-American fusion. Combine with park visit.', maps:'https://maps.google.com/?q=The+Prado+1549+El+Prado+San+Diego+CA' },
+
+  // === PALM SPRINGS ===
+  // Hotels
+  { dest:'palmsprings', type:'hotel', lat:33.8252, lng:-116.5453, name:'Hilton Palm Springs', zh:'希尔顿棕榈泉', rating:'4.2', note:'Diamond upgrade. Great kid pool. Central location.', maps:'https://maps.google.com/?q=Hilton+Palm+Springs+400+E+Tahquitz+Canyon+Way+Palm+Springs+CA' },
+  // Attractions
+  { dest:'palmsprings', type:'attraction', lat:33.7373, lng:-116.3752, name:'The Living Desert Zoo', zh:'沙漠生态动物园', rating:'4.7', note:'Go early AM. Giraffe feeding $8. Rent stroller. Bring water.', maps:'https://maps.google.com/?q=The+Living+Desert+47900+Portola+Ave+Palm+Desert+CA' },
+  { dest:'palmsprings', type:'attraction', lat:33.8347, lng:-116.6143, name:'Palm Springs Aerial Tramway', zh:'空中缆车', rating:'4.6', note:'Buy tickets online. Summit 30°F cooler — bring jacket! Sells out weekends.', maps:'https://maps.google.com/?q=Palm+Springs+Aerial+Tramway+1+Tram+Way+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'attraction', lat:33.8238, lng:-116.5462, name:'Palm Springs Art Museum', zh:'艺术博物馆', rating:'4.6', note:'Free Thursdays. A/C — great heat escape. Free parking garage.', maps:'https://maps.google.com/?q=Palm+Springs+Art+Museum+101+Museum+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'attraction', lat:33.7918, lng:-116.5540, name:'Indian Canyons', zh:'印第安峡谷', rating:'4.5', note:'Andreas Canyon loop easiest (1 mi flat). Go before 10 AM. Entry $9.', maps:'https://maps.google.com/?q=Indian+Canyons+38500+S+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'attraction', lat:33.8175, lng:-116.5485, name:'Moorten Botanical Garden', zh:'莫尔顿植物园', rating:'4.5', note:'$5/adult. Quick 30 min. Great for photos. Tiny but charming.', maps:'https://maps.google.com/?q=Moorten+Botanical+Garden+1701+S+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'attraction', lat:33.7457, lng:-116.4103, name:"Children's Discovery Museum", zh:'儿童探索博物馆', rating:'4.5', note:'Perfect for age 3. Water play area — bring change of clothes! $12/person.', maps:'https://maps.google.com/?q=Childrens+Discovery+Museum+of+the+Desert+71701+Gerald+Ford+Dr+Rancho+Mirage+CA' },
+  // Restaurants
+  { dest:'palmsprings', type:'restaurant', lat:33.8288, lng:-116.5470, name:'Workshop Kitchen + Bar', zh:'工坊厨房', rating:'4.5', note:'Converted auto garage. Farm-to-table. Good mocktails.', maps:'https://maps.google.com/?q=Workshop+Kitchen+Bar+800+N+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'restaurant', lat:33.8228, lng:-116.5470, name:'Las Casuelas Terraza', zh:'经典墨西哥餐厅', rating:'4.4', note:'Since 1958. Large patio. Live music weekends. Reserve for dinner.', maps:'https://maps.google.com/?q=Las+Casuelas+Terraza+222+S+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'restaurant', lat:33.8222, lng:-116.5460, name:'Lulu California Bistro', zh:'露露加州小馆', rating:'4.3', note:'Huge patio. Good happy hour. Reserve weekends.', maps:'https://maps.google.com/?q=Lulu+California+Bistro+200+S+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'restaurant', lat:33.8160, lng:-116.5380, name:'El Jefe at The Saguaro', zh:'彩虹酒店墨西哥餐', rating:'4.2', note:'Colorful Saguaro hotel. Quick casual. Great Instagram spot.', maps:'https://maps.google.com/?q=El+Jefe+1800+E+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'restaurant', lat:33.8302, lng:-116.5490, name:"Copley's on Palm Canyon", zh:'花园餐厅', rating:'4.7', note:'Must reserve! In Cary Grant estate. Best dinner in PS. Consider babysitter.', maps:'https://maps.google.com/?q=Copleys+on+Palm+Canyon+621+N+Palm+Canyon+Dr+Palm+Springs+CA' },
+  { dest:'palmsprings', type:'restaurant', lat:33.8105, lng:-116.5275, name:"Norma's at Parker", zh:'帕克酒店早午餐', rating:'4.4', note:'Iconic brunch. Reserve ahead. Walk the Parker grounds after. Free valet.', maps:'https://maps.google.com/?q=Parker+Palm+Springs+4200+E+Palm+Canyon+Dr+Palm+Springs+CA' },
+
+  // === LAKE CHELAN ===
+  // Hotels
+  { dest:'chelan', type:'hotel', lat:47.8410, lng:-120.0160, name:"Campbell's Resort", zh:'坎贝尔度假村', rating:'4.4', note:'Lakefront. Private beach + pool for guests.', maps:'https://maps.google.com/?q=Campbells+Resort+104+W+Woodin+Ave+Chelan+WA' },
+  // Attractions
+  { dest:'chelan', type:'attraction', lat:47.8400, lng:-120.0140, name:'Chelan Riverwalk Park', zh:'谢兰河滨公园', rating:'4.6', note:'Playground for Ethan. Paved path. Free. Great first stop.', maps:'https://maps.google.com/?q=Chelan+Riverwalk+Park+Chelan+WA' },
+  { dest:'chelan', type:'attraction', lat:47.8130, lng:-120.0830, name:'Lake Chelan State Park', zh:'谢兰湖州立公园', rating:'4.5', note:'Bring Discover Pass! Shallow wading. Picnic tables. Clean restrooms.', maps:'https://maps.google.com/?q=Lake+Chelan+State+Park+7544+S+Lakeshore+Rd+Chelan+WA' },
+  { dest:'chelan', type:'attraction', lat:47.8445, lng:-120.0210, name:'Slidewaters Waterpark', zh:'水上乐园', rating:'4.4', note:'Open June-Sept only. Toddler area. Buy tickets online. Cora: lazy river OK.', maps:'https://maps.google.com/?q=Slidewaters+102+Waterslide+Dr+Chelan+WA' },
+  { dest:'chelan', type:'attraction', lat:47.8670, lng:-120.0760, name:'Tsillan Cellars Winery', zh:'奇兰酒庄', rating:'4.5', note:'Italian-style villa. Grape juice for Ethan. Mocktails for Cora. Tasting $15.', maps:'https://maps.google.com/?q=Tsillan+Cellars+3875+Hwy+97A+Chelan+WA' },
+  // Restaurants
+  { dest:'chelan', type:'restaurant', lat:47.8395, lng:-120.0180, name:'Local Myth Pizza', zh:'当地传奇披萨', rating:'4.5', note:'Ask for Honey BBQ base (no tomato). Waterfront. Kid-friendly outdoor.', maps:'https://maps.google.com/?q=Local+Myth+Pizza+122+S+Emerson+St+Chelan+WA' },
+  { dest:'chelan', type:'restaurant', lat:47.8425, lng:-120.0090, name:'Apple Cup Café', zh:'苹果杯咖啡馆', rating:'4.4', note:'Arrive by 8 AM weekends. Legendary pancakes. Big portions.', maps:'https://maps.google.com/?q=Apple+Cup+Cafe+804+E+Woodin+Ave+Chelan+WA' },
+  { dest:'chelan', type:'restaurant', lat:47.8520, lng:-120.0580, name:'Vin du Lac Winery', zh:'湖景酒庄', rating:'4.4', note:'Lake view patio. Mocktails for Cora. Reserve for weekend dinner.', maps:'https://maps.google.com/?q=Vin+du+Lac+Winery+105+Highway+150+Chelan+WA' },
+  { dest:'chelan', type:'restaurant', lat:47.8408, lng:-120.0150, name:'Bear Foods Market', zh:'小熊食品市场', rating:'4.5', note:'Grab-and-go deli. Healthy sandwiches + smoothies. Stock up on road snacks.', maps:'https://maps.google.com/?q=Bear+Foods+125+E+Woodin+Ave+Chelan+WA' }
+];
+
+var markers = [];
+var destBounds = {
+  leavenworth: [[47.56, -120.72], [47.63, -120.62]],
+  sandiego: [[32.67, -117.28], [32.87, -117.14]],
+  palmsprings: [[33.73, -116.62], [33.84, -116.37]],
+  chelan: [[47.80, -120.09], [47.87, -120.01]]
+};
+
+places.forEach(function(p) {
+  var ic = p.type === 'attraction' ? greenIcon : p.type === 'restaurant' ? orangeIcon : yellowIcon;
+  var popup = '<div class="popup-title">' + p.name + '</div>' +
+    '<div class="popup-zh">' + p.zh + '</div>' +
+    '<div class="popup-meta">⭐ ' + p.rating + ' · ' + p.type + '</div>' +
+    '<div class="popup-note">' + p.note + '</div>' +
+    '<a href="' + p.maps + '" target="_blank" style="font-size:11px">📍 Open in Google Maps</a>';
+  var m = L.marker([p.lat, p.lng], { icon: ic }).bindPopup(popup);
+  m._dest = p.dest;
+  markers.push(m);
+  m.addTo(map);
+});
+
+function showDest(dest, el) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  el.classList.add('active');
+  markers.forEach(function(m) {
+    if (dest === 'all' || m._dest === dest) { m.addTo(map); }
+    else { map.removeLayer(m); }
+  });
+  if (dest !== 'all' && destBounds[dest]) {
+    map.fitBounds(destBounds[dest], { padding: [50, 50] });
+  } else {
+    map.fitBounds([[32.6, -120.8], [47.9, -116.3]], { padding: [50, 50] });
+  }
+}
+
+map.fitBounds([[32.6, -120.8], [47.9, -116.3]], { padding: [50, 50] });
+</script>
+</body>
+</html>
