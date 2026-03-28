@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>San Diego Family Escape 圣地亚哥家庭度假</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Lora', serif; background: #1a1208; min-height: 100vh; padding: 20px 12px 40px; }
+
+  .page-title { text-align: center; color: #e8c97a; font-family: 'Playfair Display', serif; font-size: clamp(18px, 4vw, 28px); font-weight: 900; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .page-subtitle { text-align: center; color: #b8935a; font-family: 'Noto Serif SC', serif; font-size: clamp(13px, 2.5vw, 17px); margin-bottom: 6px; }
+  .hotel-badge { text-align: center; color: #8a7055; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab { padding: 8px 18px; border-radius: 30px; border: 1.5px solid #5a3e20; background: transparent; color: #b8935a; font-family: 'Playfair Display', serif; font-size: 13px; cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+  .tab:hover { border-color: #e8c97a; color: #e8c97a; }
+  .tab.active { background: #e8c97a; border-color: #e8c97a; color: #1a1208; font-weight: 700; }
+
+  .agenda-container { display: none; max-width: 780px; margin: 0 auto; }
+  .agenda-container.visible { display: block; }
+
+  .mode-header { text-align: center; margin-bottom: 20px; }
+  .mode-title-en { font-family: 'Playfair Display', serif; font-size: clamp(20px, 4vw, 30px); font-weight: 900; color: #e8c97a; line-height: 1.2; }
+  .mode-title-zh { font-family: 'Noto Serif SC', serif; font-size: clamp(16px, 3vw, 22px); color: #d4a85a; margin-top: 3px; }
+  .mode-desc { font-size: 13px; color: #8a7055; font-style: italic; margin-top: 6px; }
+
+  .days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 560px) { .days-grid { grid-template-columns: 1fr; } }
+
+  .day-card { background: #231808; border: 1px solid #3a2810; border-radius: 16px; overflow: hidden; }
+  .day-header { padding: 14px 16px 10px; border-bottom: 1px solid #3a2810; background: linear-gradient(135deg, #2e1e0a, #1e1005); }
+  .day-label { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: #e8c97a; letter-spacing: 0.05em; }
+  .day-label-zh { font-family: 'Noto Serif SC', serif; font-size: 13px; color: #b8935a; margin-top: 1px; }
+
+  .timeline { padding: 14px 16px; }
+  .event { display: flex; gap: 10px; margin-bottom: 13px; align-items: flex-start; }
+  .event:last-child { margin-bottom: 0; }
+  .event-time { min-width: 52px; font-size: 11px; color: #b8935a; letter-spacing: 0.04em; padding-top: 2px; font-weight: 600; }
+  .event-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .dot-food { background: #e8a050; }
+  .dot-activity { background: #6ab8a0; }
+  .dot-travel { background: #8a7055; }
+  .dot-hotel { background: #e8c97a; }
+
+  .event-name { font-size: 13px; color: #e8d8b8; font-weight: 600; line-height: 1.3; }
+  .event-name-zh { font-family: 'Noto Serif SC', serif; font-size: 11.5px; color: #a08870; margin-top: 1px; line-height: 1.4; }
+  .event-tip { font-size: 11px; color: #6a5840; font-style: italic; margin-top: 2px; line-height: 1.4; }
+
+  .map-link { display: inline-block; margin-top: 4px; font-size: 11px; color: #6ab8a0; text-decoration: none; }
+  .map-link:hover { color: #e8c97a; text-decoration: underline; }
+
+  .energy-tips { margin-top: 16px; padding: 14px 16px; background: #1e1208; border-radius: 12px; border: 1px dashed #3a2810; }
+  .tips-title { font-family: 'Playfair Display', serif; font-size: 13px; color: #e8c97a; margin-bottom: 8px; }
+  .tip-row { font-size: 12px; color: #8a7055; line-height: 1.8; }
+  .tip-row span { color: #b8935a; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; padding: 12px 16px; background: #1e1208; border-radius: 12px; border: 1px solid #2e1e0a; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8a7055; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="page-title">🌴 San Diego Family Escape</div>
+<div class="page-subtitle">圣地亚哥家庭度假</div>
+<div class="hotel-badge">Conrad San Diego · 4 Days 3 Nights · Jason's Family of 4</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchMode('full', this)">🦁 Full Energy 元气满满</button>
+  <button class="tab" onclick="switchMode('mid', this)">🌿 Mid Energy 舒适节奏</button>
+  <button class="tab" onclick="switchMode('chill', this)">🛋️ Low Energy 躺平模式</button>
+</div>
+
+<!-- ── FULL ENERGY ── -->
+<div class="agenda-container visible" id="mode-full">
+  <div class="mode-header">
+    <div class="mode-title-en">Full Energy Adventure</div>
+    <div class="mode-title-zh">元气大爆发版</div>
+    <div class="mode-desc">Max activities · Packed itinerary · Best for sunny SoCal days</div>
+  </div>
+  <div class="days-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Friday</div><div class="day-label-zh">第一天 · 周五</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">6:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly SEA → SAN (~3 hrs)</div>
+          <div class="event-name-zh">从西雅图飞往圣地亚哥，约3小时</div>
+          <div class="event-tip">Early flight · Ethan can nap on the plane</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Arrive SAN, pick up rental car</div>
+          <div class="event-name-zh">抵达圣地亚哥，取租车</div>
+          <div class="event-tip">Car seat pre-installed if booked ahead</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+International+Airport+3225+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Puesto</div>
+          <div class="event-name-zh">午餐：Puesto墨西哥海鲜餐厅</div>
+          <div class="event-tip">Mexican seafood tacos · Kid-friendly patio · Seaport Village location</div>
+          <a class="map-link" href="https://maps.google.com/?q=Puesto+at+The+Headquarters+789+W+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">USS Midway Museum</div>
+          <div class="event-name-zh">中途岛号航空母舰博物馆</div>
+          <div class="event-tip">Ethan will love the planes & helicopters! · Stroller OK</div>
+          <a class="map-link" href="https://maps.google.com/?q=USS+Midway+Museum+910+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Conrad San Diego</div>
+          <div class="event-name-zh">入住康莱德酒店</div>
+          <div class="event-tip">Waterfront luxury · Rooftop pool · Hilton Diamond perks!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Conrad+San+Diego+901+Bayfront+Ct+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Seaport Village Stroll</div>
+          <div class="event-name-zh">海港村漫步</div>
+          <div class="event-tip">Shops, carousel, waterfront views · Great for little legs</div>
+          <a class="map-link" href="https://maps.google.com/?q=Seaport+Village+849+W+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Coasterra</div>
+          <div class="event-name-zh">晚餐：Coasterra海滨墨西哥餐厅</div>
+          <div class="event-tip">Waterfront Mexican · Stunning sunset views · Reserve ahead!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Coasterra+880+Harbor+Island+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Saturday</div><div class="day-label-zh">第二天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Diamond breakfast credit · Fuel up for the zoo!</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">San Diego Zoo (full day)</div>
+          <div class="event-name-zh">圣地亚哥动物园（全天）</div>
+          <div class="event-tip">World-famous! Plan 4-5 hrs · Rent stroller at entrance</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+Zoo+2920+Zoo+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Albert's Restaurant (inside Zoo)</div>
+          <div class="event-name-zh">午餐：动物园内Albert's餐厅</div>
+          <div class="event-tip">Sit-down restaurant in the zoo · Shaded patio</div>
+          <a class="map-link" href="https://maps.google.com/?q=Alberts+Restaurant+San+Diego+Zoo+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Panda Trek & Africa Rocks</div>
+          <div class="event-name-zh">熊猫步道 + 非洲岩石区</div>
+          <div class="event-tip">Continue exploring or rest in shaded areas</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Back to Hotel — Pool Time</div>
+          <div class="event-name-zh">回酒店，泳池时光</div>
+          <div class="event-tip">Conrad rooftop pool · Perfect afternoon cool-down 🏊</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Juniper & Ivy (Little Italy)</div>
+          <div class="event-name-zh">晚餐：小意大利区Juniper & Ivy</div>
+          <div class="event-tip">Celebrity chef Richard Blais · Modern American · Reserve!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Juniper+and+Ivy+2228+Kettner+Blvd+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 3 — Sunday</div><div class="day-label-zh">第三天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Easy morning · Big day ahead</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">La Jolla Cove — Tide Pools & Seals</div>
+          <div class="event-name-zh">拉荷亚海湾 · 潮池和海豹</div>
+          <div class="event-tip">Ethan will love watching the seals! · Bring sunscreen</div>
+          <a class="map-link" href="https://maps.google.com/?q=La+Jolla+Cove+1100+Coast+Blvd+La+Jolla+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: The Taco Stand La Jolla</div>
+          <div class="event-name-zh">午餐：The Taco Stand (拉荷亚)</div>
+          <div class="event-tip">Authentic street tacos · Cash & card · Quick & delicious</div>
+          <a class="map-link" href="https://maps.google.com/?q=The+Taco+Stand+621+Pearl+St+La+Jolla+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Birch Aquarium at Scripps</div>
+          <div class="event-name-zh">斯克里普斯海洋馆</div>
+          <div class="event-tip">Tide pool touch tanks · Jellyfish gallery · Ethan-approved!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Birch+Aquarium+at+Scripps+2300+Expedition+Way+La+Jolla+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Coronado Beach & Hotel del Coronado</div>
+          <div class="event-name-zh">科罗纳多海滩 + 科罗纳多酒店散步</div>
+          <div class="event-tip">Iconic red-roofed hotel · Wide sandy beach · Stroller-friendly</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hotel+del+Coronado+1500+Orange+Ave+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Coronado Brewing Company</div>
+          <div class="event-name-zh">晚餐：科罗纳多酿酒餐厅</div>
+          <div class="event-tip">Craft beer · Casual family-friendly · Great burgers</div>
+          <a class="map-link" href="https://maps.google.com/?q=Coronado+Brewing+Company+170+Orange+Ave+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">8:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Back to Hotel — Rest</div>
+          <div class="event-name-zh">回酒店休息</div>
+          <div class="event-tip">Big day tomorrow · Early bedtime for Ethan</div>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 4 — Monday</div><div class="day-label-zh">第四天 · 周一</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Last morning in San Diego · Pack up after</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Balboa Park — Gardens & Carousel</div>
+          <div class="event-name-zh">巴尔博亚公园 · 花园 + 旋转木马</div>
+          <div class="event-tip">Botanical Building, Spanish architecture, carousel for Ethan!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Balboa+Park+Botanical+Building+1549+El+Prado+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Fleet Science Center</div>
+          <div class="event-name-zh">弗利特科学中心</div>
+          <div class="event-tip">Hands-on exhibits for kids · IMAX theater · ~1.5 hrs</div>
+          <a class="map-link" href="https://maps.google.com/?q=Fleet+Science+Center+1875+El+Prado+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: The Prado at Balboa Park</div>
+          <div class="event-name-zh">午餐：巴尔博亚公园The Prado餐厅</div>
+          <div class="event-tip">Beautiful courtyard dining · California cuisine</div>
+          <a class="map-link" href="https://maps.google.com/?q=The+Prado+Restaurant+1549+El+Prado+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Head to Airport, Return Car</div>
+          <div class="event-name-zh">前往机场，还租车</div>
+          <div class="event-tip">SAN airport is only 10 min from downtown!</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+International+Airport+3225+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly SAN → SEA, arrive ~8:30 PM</div>
+          <div class="event-name-zh">飞回西雅图，约8:30 PM到达</div>
+          <div class="event-tip">Ethan sleeps on the plane · Home sweet home!</div>
+        </div></div>
+
+      </div>
+    </div>
+
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Full Energy Mode</div>
+    <div class="tip-row">
+      <span>Book ahead:</span> San Diego Zoo tickets, Coasterra dinner, Juniper & Ivy dinner, Birch Aquarium<br>
+      <span>With Ethan:</span> Rent stroller at zoo · Pack sunscreen & hats · Bring swim diapers for pool<br>
+      <span>妈妈注意：</span> 孕期注意防晒和补水，La Jolla有些路段较陡，量力而行
+    </div>
+  </div>
+</div>
+
+<!-- ── MID ENERGY ── -->
+<div class="agenda-container" id="mode-mid">
+  <div class="mode-header">
+    <div class="mode-title-en">Comfortable Pace</div>
+    <div class="mode-title-zh">舒适节奏版</div>
+    <div class="mode-desc">Relaxed but fulfilling · Afternoon naps built in · Ideal for pregnancy comfort</div>
+  </div>
+  <div class="days-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Friday</div><div class="day-label-zh">第一天 · 周五</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly SEA → SAN (later flight)</div>
+          <div class="event-name-zh">稍晚航班飞往圣地亚哥</div>
+          <div class="event-tip">No 4 AM alarm · Relaxed start to the trip</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Arrive SAN, pick up rental car</div>
+          <div class="event-name-zh">抵达，取租车</div>
+          <div class="event-tip">Pre-book car seat for easy pickup</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+International+Airport+3225+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:45 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Little Italy Food Hall</div>
+          <div class="event-name-zh">午餐：小意大利美食广场</div>
+          <div class="event-tip">Multiple food options · Something for everyone · Casual</div>
+          <a class="map-link" href="https://maps.google.com/?q=Little+Italy+Food+Hall+550+Date+St+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in Conrad San Diego</div>
+          <div class="event-name-zh">入住康莱德酒店</div>
+          <div class="event-tip">Diamond early check-in · Settle in & unpack</div>
+          <a class="map-link" href="https://maps.google.com/?q=Conrad+San+Diego+901+Bayfront+Ct+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Pool Afternoon</div>
+          <div class="event-name-zh">泳池时光</div>
+          <div class="event-tip">Rooftop pool · Ethan splashes while parents relax 🏊</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Seaport Village Sunset Stroll</div>
+          <div class="event-name-zh">海港村日落散步</div>
+          <div class="event-tip">Gentle walk · Carousel for Ethan · Golden hour photos</div>
+          <a class="map-link" href="https://maps.google.com/?q=Seaport+Village+849+W+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Casual Dinner Nearby</div>
+          <div class="event-name-zh">酒店附近随便吃点</div>
+          <div class="event-tip">No long drive needed · Early bedtime for Ethan</div>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Saturday</div><div class="day-label-zh">第二天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Diamond breakfast · No rush</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">San Diego Zoo (half day)</div>
+          <div class="event-name-zh">圣地亚哥动物园（半天）</div>
+          <div class="event-tip">Focus on highlights: pandas, elephants, polar bears</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+Zoo+2920+Zoo+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch at Zoo Cafe</div>
+          <div class="event-name-zh">动物园内午餐</div>
+          <div class="event-tip">Quick bites before heading out</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Back to Hotel — Nap Time</div>
+          <div class="event-name-zh">回酒店午休</div>
+          <div class="event-tip">Ethan naps · Cora rests · Jason pool time?</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Pool Time</div>
+          <div class="event-name-zh">泳池时光</div>
+          <div class="event-tip">Refreshing afternoon swim after nap</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Puesto</div>
+          <div class="event-name-zh">晚餐：Puesto墨西哥海鲜餐厅</div>
+          <div class="event-tip">Best tacos in SD · Walk from hotel</div>
+          <a class="map-link" href="https://maps.google.com/?q=Puesto+at+The+Headquarters+789+W+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 3 — Sunday</div><div class="day-label-zh">第三天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Relaxed morning · No rush</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">La Jolla Cove — Watch the Seals</div>
+          <div class="event-name-zh">拉荷亚海湾 · 看海豹</div>
+          <div class="event-tip">Ethan will be mesmerized! · Easy flat viewing area</div>
+          <a class="map-link" href="https://maps.google.com/?q=La+Jolla+Cove+1100+Coast+Blvd+La+Jolla+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Brunch: Brockton Villa</div>
+          <div class="event-name-zh">早午餐：Brockton Villa海景餐厅</div>
+          <div class="event-tip">Iconic ocean-view brunch · Coast Toast is legendary</div>
+          <a class="map-link" href="https://maps.google.com/?q=Brockton+Villa+1235+Coast+Blvd+La+Jolla+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Coronado Beach Afternoon</div>
+          <div class="event-name-zh">科罗纳多海滩午后</div>
+          <div class="event-tip">Wide sandy beach · Ethan plays in sand · Bring toys</div>
+          <a class="map-link" href="https://maps.google.com/?q=Coronado+Beach+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Hotel del Coronado Walk</div>
+          <div class="event-name-zh">科罗纳多酒店散步</div>
+          <div class="event-tip">Historic Victorian architecture · Shop + ice cream</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hotel+del+Coronado+1500+Orange+Ave+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Easy Dinner at Coronado</div>
+          <div class="event-name-zh">科罗纳多岛轻松晚餐</div>
+          <div class="event-tip">Casual family spot · No late night</div>
+          <a class="map-link" href="https://maps.google.com/?q=Coronado+Brewing+Company+170+Orange+Ave+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 4 — Monday</div><div class="day-label-zh">第四天 · 周一</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Last morning · Enjoy it slowly</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Balboa Park Gardens Stroll</div>
+          <div class="event-name-zh">巴尔博亚公园花园散步</div>
+          <div class="event-tip">Botanical Building · Lily Pond · Flat & shaded paths</div>
+          <a class="map-link" href="https://maps.google.com/?q=Balboa+Park+Botanical+Building+1549+El+Prado+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Early Lunch: The Prado</div>
+          <div class="event-name-zh">午餐：The Prado餐厅</div>
+          <div class="event-tip">Beautiful setting · Eat before heading to airport</div>
+          <a class="map-link" href="https://maps.google.com/?q=The+Prado+Restaurant+1549+El+Prado+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Head to Airport</div>
+          <div class="event-name-zh">前往机场</div>
+          <div class="event-tip">Return car · Plenty of buffer time</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+International+Airport+3225+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly SAN → SEA (afternoon flight)</div>
+          <div class="event-name-zh">下午航班飞回西雅图</div>
+          <div class="event-tip">Home by ~6:30 PM · Early dinner at home</div>
+        </div></div>
+
+      </div>
+    </div>
+
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Comfortable Pace</div>
+    <div class="tip-row">
+      <span>Best choice for:</span> Pregnancy-safe comfort, built-in nap time for Ethan, no rushing<br>
+      <span>Book ahead:</span> Zoo tickets, Brockton Villa brunch (very popular weekends!)<br>
+      <span>适合人群：</span> 孕期妈妈、带幼儿家庭，每天午后有充分休息时间
+    </div>
+  </div>
+</div>
+
+<!-- ── LOW ENERGY ── -->
+<div class="agenda-container" id="mode-chill">
+  <div class="mode-header">
+    <div class="mode-title-en">Low-Key & Slow</div>
+    <div class="mode-title-zh">躺平慢游版</div>
+    <div class="mode-desc">Zero pressure · Pool + beach + good food · Perfect if Cora needs extra rest</div>
+  </div>
+  <div class="days-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Friday</div><div class="day-label-zh">第一天 · 周五</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Midday Flight SEA → SAN</div>
+          <div class="event-name-zh">中午航班飞往圣地亚哥</div>
+          <div class="event-tip">Sleep in · No stress morning · Arrive ~2 PM</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Arrive, Pick Up Car</div>
+          <div class="event-name-zh">抵达，取车</div>
+          <div class="event-tip">Straight to hotel · Keep it simple</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+International+Airport+3225+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in Conrad San Diego</div>
+          <div class="event-name-zh">入住康莱德酒店</div>
+          <div class="event-tip">Diamond upgrade · Settle in · Breathe</div>
+          <a class="map-link" href="https://maps.google.com/?q=Conrad+San+Diego+901+Bayfront+Ct+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Pool & Relax</div>
+          <div class="event-name-zh">泳池放松</div>
+          <div class="event-tip">Ethan swims · Parents lounge · San Diego sunshine ☀️</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Room Service or Casual Walk Dinner</div>
+          <div class="event-name-zh">客房送餐或附近随便吃</div>
+          <div class="event-tip">No driving needed · Keep it low-key</div>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Saturday</div><div class="day-label-zh">第二天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">No alarm · Whenever Ethan wakes up</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">San Diego Zoo (2-3 hours only)</div>
+          <div class="event-name-zh">圣地亚哥动物园（只逛2-3小时）</div>
+          <div class="event-tip">Bus tour + Ethan's fave animals · Don't overdo it</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+Zoo+2920+Zoo+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch at Zoo</div>
+          <div class="event-name-zh">动物园内午餐</div>
+          <div class="event-tip">Quick lunch before heading back</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Hotel Pool + Nap All Afternoon</div>
+          <div class="event-name-zh">酒店泳池 + 全家午睡</div>
+          <div class="event-tip">This is the vacation part · No guilt! 😴</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Little Italy Stroll</div>
+          <div class="event-name-zh">晚餐：小意大利区随便逛吃</div>
+          <div class="event-tip">Walk around, pick a spot · Gelato for dessert</div>
+          <a class="map-link" href="https://maps.google.com/?q=Little+Italy+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 3 — Sunday</div><div class="day-label-zh">第三天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Easy morning · No plan until 10</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Coronado Beach Morning</div>
+          <div class="event-name-zh">科罗纳多海滩上午</div>
+          <div class="event-tip">Ethan plays in sand · Cora reads under umbrella</div>
+          <a class="map-link" href="https://maps.google.com/?q=Coronado+Beach+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Brunch: Hotel del Coronado</div>
+          <div class="event-name-zh">早午餐：科罗纳多酒店</div>
+          <div class="event-tip">Iconic dining · Treat yourselves · Ocean views</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hotel+del+Coronado+1500+Orange+Ave+Coronado+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Hotel Pool Afternoon</div>
+          <div class="event-name-zh">酒店泳池下午</div>
+          <div class="event-tip">The pool IS the activity today · Zero guilt</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Casual Dinner Nearby</div>
+          <div class="event-name-zh">附近随便吃晚餐</div>
+          <div class="event-tip">Gaslamp Quarter or Seaport Village · Walk distance</div>
+          <a class="map-link" href="https://maps.google.com/?q=Gaslamp+Quarter+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 4 — Monday</div><div class="day-label-zh">第四天 · 周一</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Sleep In + Hotel Breakfast</div>
+          <div class="event-name-zh">睡到自然醒 + 酒店早餐</div>
+          <div class="event-tip">Last morning · No rush at all</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Pack Up & Check Out</div>
+          <div class="event-name-zh">收拾行李，退房</div>
+          <div class="event-tip">Late checkout with Diamond status · Ask front desk</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Brunch: Café 21 (Gaslamp)</div>
+          <div class="event-name-zh">早午餐：Gaslamp区Café 21</div>
+          <div class="event-tip">Farm-to-table · Great last meal in SD</div>
+          <a class="map-link" href="https://maps.google.com/?q=Cafe+21+802+5th+Ave+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Head to Airport</div>
+          <div class="event-name-zh">前往机场</div>
+          <div class="event-tip">Return car · Short drive to SAN</div>
+          <a class="map-link" href="https://maps.google.com/?q=San+Diego+International+Airport+3225+N+Harbor+Dr+San+Diego+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly SAN → SEA, Home by ~6:30 PM</div>
+          <div class="event-name-zh">飞回西雅图，约6:30 PM到家</div>
+          <div class="event-tip">Rested & recharged · What a trip!</div>
+        </div></div>
+
+      </div>
+    </div>
+
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Low-Key Mode</div>
+    <div class="tip-row">
+      <span>No advance bookings needed</span> — except zoo tickets (buy online to skip lines)<br>
+      <span>Best for:</span> Tired pregnancy days, Ethan cranky mode, just wanting sunshine & pool<br>
+      <span>记住：</span> 在圣地亚哥只要有阳光和泳池，就算什么都不做也很完美 ☀️
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e8a050"></div>Food / 餐饮</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6ab8a0"></div>Activity / 活动</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8a7055"></div>Travel / 交通</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8c97a"></div>Hotel / 酒店</div>
+</div>
+
+<script>
+function switchMode(mode, el) {
+  document.querySelectorAll('.agenda-container').forEach(function(c) { c.classList.remove('visible'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('mode-' + mode).classList.add('visible');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

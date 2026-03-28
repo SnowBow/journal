@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palm Springs Desert Retreat 棕榈泉沙漠度假</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Lora', serif; background: #1a1208; min-height: 100vh; padding: 20px 12px 40px; }
+
+  .page-title { text-align: center; color: #e8c97a; font-family: 'Playfair Display', serif; font-size: clamp(18px, 4vw, 28px); font-weight: 900; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .page-subtitle { text-align: center; color: #b8935a; font-family: 'Noto Serif SC', serif; font-size: clamp(13px, 2.5vw, 17px); margin-bottom: 6px; }
+  .hotel-badge { text-align: center; color: #8a7055; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab { padding: 8px 18px; border-radius: 30px; border: 1.5px solid #5a3e20; background: transparent; color: #b8935a; font-family: 'Playfair Display', serif; font-size: 13px; cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+  .tab:hover { border-color: #e8c97a; color: #e8c97a; }
+  .tab.active { background: #e8c97a; border-color: #e8c97a; color: #1a1208; font-weight: 700; }
+
+  .agenda-container { display: none; max-width: 780px; margin: 0 auto; }
+  .agenda-container.visible { display: block; }
+
+  .mode-header { text-align: center; margin-bottom: 20px; }
+  .mode-title-en { font-family: 'Playfair Display', serif; font-size: clamp(20px, 4vw, 30px); font-weight: 900; color: #e8c97a; line-height: 1.2; }
+  .mode-title-zh { font-family: 'Noto Serif SC', serif; font-size: clamp(16px, 3vw, 22px); color: #d4a85a; margin-top: 3px; }
+  .mode-desc { font-size: 13px; color: #8a7055; font-style: italic; margin-top: 6px; }
+
+  .days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 560px) { .days-grid { grid-template-columns: 1fr; } }
+
+  .day-card { background: #231808; border: 1px solid #3a2810; border-radius: 16px; overflow: hidden; }
+  .day-header { padding: 14px 16px 10px; border-bottom: 1px solid #3a2810; background: linear-gradient(135deg, #2e1e0a, #1e1005); }
+  .day-label { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: #e8c97a; letter-spacing: 0.05em; }
+  .day-label-zh { font-family: 'Noto Serif SC', serif; font-size: 13px; color: #b8935a; margin-top: 1px; }
+
+  .timeline { padding: 14px 16px; }
+  .event { display: flex; gap: 10px; margin-bottom: 13px; align-items: flex-start; }
+  .event:last-child { margin-bottom: 0; }
+  .event-time { min-width: 52px; font-size: 11px; color: #b8935a; letter-spacing: 0.04em; padding-top: 2px; font-weight: 600; }
+  .event-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .dot-food { background: #e8a050; }
+  .dot-activity { background: #6ab8a0; }
+  .dot-travel { background: #8a7055; }
+  .dot-hotel { background: #e8c97a; }
+
+  .event-name { font-size: 13px; color: #e8d8b8; font-weight: 600; line-height: 1.3; }
+  .event-name-zh { font-family: 'Noto Serif SC', serif; font-size: 11.5px; color: #a08870; margin-top: 1px; line-height: 1.4; }
+  .event-tip { font-size: 11px; color: #6a5840; font-style: italic; margin-top: 2px; line-height: 1.4; }
+
+  .map-link { display: inline-block; margin-top: 4px; font-size: 11px; color: #6ab8a0; text-decoration: none; }
+  .map-link:hover { color: #e8c97a; text-decoration: underline; }
+
+  .energy-tips { margin-top: 16px; padding: 14px 16px; background: #1e1208; border-radius: 12px; border: 1px dashed #3a2810; }
+  .tips-title { font-family: 'Playfair Display', serif; font-size: 13px; color: #e8c97a; margin-bottom: 8px; }
+  .tip-row { font-size: 12px; color: #8a7055; line-height: 1.8; }
+  .tip-row span { color: #b8935a; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; padding: 12px 16px; background: #1e1208; border-radius: 12px; border: 1px solid #2e1e0a; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8a7055; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="page-title">🌴 Palm Springs Desert Retreat</div>
+<div class="page-subtitle">棕榈泉沙漠度假</div>
+<div class="hotel-badge">Hilton Palm Springs · 4 Days 3 Nights · Jason's Family of 4</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchMode('full', this)">🦁 Full Energy 元气满满</button>
+  <button class="tab" onclick="switchMode('mid', this)">🌿 Mid Energy 舒适节奏</button>
+  <button class="tab" onclick="switchMode('chill', this)">🛋️ Low Energy 躺平模式</button>
+</div>
+
+<!-- ── FULL ENERGY ── -->
+<div class="agenda-container visible" id="mode-full">
+  <div class="mode-header">
+    <div class="mode-title-en">Full Energy Adventure</div>
+    <div class="mode-title-zh">元气大爆发版</div>
+    <div class="mode-desc">Max desert fun · Best for spring mornings · Book Aerial Tramway & restaurants ahead</div>
+  </div>
+  <div class="days-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Friday</div><div class="day-label-zh">第一天 · 周五</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">7:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly SEA → PSP (~3 hrs)</div>
+          <div class="event-name-zh">从西雅图飞往棕榈泉，约3小时</div>
+          <div class="event-tip">Pack snacks & iPad for Ethan · Arrive ~10 AM local</div>
+          <a class="map-link" href="https://maps.google.com/?q=Seattle-Tacoma+International+Airport+SEA+17801+International+Blvd+SeaTac+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Arrive PSP, Pick Up Rental Car</div>
+          <div class="event-name-zh">到达棕榈泉机场，取租车</div>
+          <div class="event-tip">PSP is tiny — in & out fast! Don't forget car seat for Ethan</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+International+Airport+3400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Workshop Kitchen + Bar</div>
+          <div class="event-name-zh">午餐：工坊厨房餐厅（农场直供）</div>
+          <div class="event-tip">Farm-to-table · Beautiful courtyard · Upscale casual</div>
+          <a class="map-link" href="https://maps.google.com/?q=Workshop+Kitchen+Bar+800+N+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Palm Springs Art Museum</div>
+          <div class="event-name-zh">棕榈泉艺术博物馆</div>
+          <div class="event-tip">Air-conditioned! Kid-friendly exhibits · Great escape from heat</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+Art+Museum+101+Museum+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Hilton Palm Springs</div>
+          <div class="event-name-zh">入住希尔顿棕榈泉</div>
+          <div class="event-tip">Diamond status upgrade! Resort pool awaits</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hilton+Palm+Springs+Resort+400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Pool Time — Resort Kid Pool!</div>
+          <div class="event-name-zh">泳池时间——度假村儿童泳池！</div>
+          <div class="event-tip">Ethan will love the splash area · Sunscreen essential!</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Las Casuelas Terraza</div>
+          <div class="event-name-zh">晚餐：拉斯·卡苏埃拉斯露台墨西哥餐厅</div>
+          <div class="event-tip">Classic Palm Springs Mexican · Live music · Great margaritas (virgin for Cora!)</div>
+          <a class="map-link" href="https://maps.google.com/?q=Las+Casuelas+Terraza+222+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Saturday</div><div class="day-label-zh">第二天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Fuel up — big day ahead!</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">The Living Desert Zoo & Gardens</div>
+          <div class="event-name-zh">活沙漠动物园与植物园</div>
+          <div class="event-tip">Giraffe feeding for Ethan! Desert animals · Go early before heat</div>
+          <a class="map-link" href="https://maps.google.com/?q=The+Living+Desert+Zoo+and+Gardens+47900+Portola+Ave+Palm+Desert+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Wilma & Frieda's Cafe</div>
+          <div class="event-name-zh">午餐：威尔玛和弗丽达咖啡馆</div>
+          <div class="event-tip">Palm Desert gem · Great brunch menu · Kid-friendly</div>
+          <a class="map-link" href="https://maps.google.com/?q=Wilma+and+Friedas+Cafe+73575+El+Paseo+Palm+Desert+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Palm Springs Aerial Tramway</div>
+          <div class="event-name-zh">棕榈泉空中缆车</div>
+          <div class="event-tip">World's largest rotating tram! 8,500 ft summit · 30°F cooler up top</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+Aerial+Tramway+1+Tram+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Back to Hotel, Pool Time</div>
+          <div class="event-name-zh">回酒店，泳池放松</div>
+          <div class="event-tip">Cool off after mountain adventure · Ethan's favorite part</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Lulu California Bistro</div>
+          <div class="event-name-zh">晚餐：露露加州小酒馆</div>
+          <div class="event-tip">Beautiful patio dining · Great cocktails · Lively atmosphere</div>
+          <a class="map-link" href="https://maps.google.com/?q=Lulu+California+Bistro+200+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 3 — Sunday</div><div class="day-label-zh">第三天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Relaxed start · Grab extra fruit for the hike</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Indian Canyons — Andreas Canyon Trail</div>
+          <div class="event-name-zh">印第安峡谷——安德烈亚斯峡谷步道</div>
+          <div class="event-tip">Easy loop · Palm oasis · Stroller-possible · Beautiful!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Indian+Canyons+38520+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: El Jefe at The Saguaro</div>
+          <div class="event-name-zh">午餐：仙人掌酒店的El Jefe餐厅</div>
+          <div class="event-tip">Super colorful hotel · Fun tacos · Ethan will love the vibes</div>
+          <a class="map-link" href="https://maps.google.com/?q=El+Jefe+The+Saguaro+Palm+Springs+1800+E+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">VillageFest Area + Moorten Botanical Garden</div>
+          <div class="event-name-zh">棕榈泉商区闲逛 + 莫尔顿植物园</div>
+          <div class="event-tip">Quirky cactus garden · Quick visit ~45 min · Great for photos</div>
+          <a class="map-link" href="https://maps.google.com/?q=Moorten+Botanical+Garden+1701+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Hotel Pool Afternoon</div>
+          <div class="event-name-zh">酒店泳池下午时光</div>
+          <div class="event-tip">Nap for Ethan, then splash time · Cora rest by the pool</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Palm Canyon Drive Sunset Stroll</div>
+          <div class="event-name-zh">棕榈峡谷大道日落漫步</div>
+          <div class="event-tip">Golden hour in the desert · Beautiful mountain backdrop</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Canyon+Drive+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Copley's on Palm Canyon</div>
+          <div class="event-name-zh">晚餐：科普利花园餐厅</div>
+          <div class="event-tip">Romantic garden setting · Reserve ahead! · Special night out</div>
+          <a class="map-link" href="https://maps.google.com/?q=Copleys+on+Palm+Canyon+621+N+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 4 — Monday</div><div class="day-label-zh">第四天 · 周一</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Last morning — enjoy the desert sunshine!</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Children's Discovery Museum of the Desert</div>
+          <div class="event-name-zh">沙漠儿童探索博物馆</div>
+          <div class="event-tip">Perfect for Ethan! Hands-on play · Indoor · ~1.5 hrs</div>
+          <a class="map-link" href="https://maps.google.com/?q=Childrens+Discovery+Museum+of+the+Desert+71701+Gerald+Ford+Dr+Rancho+Mirage+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Brunch: Norma's at Parker Palm Springs</div>
+          <div class="event-name-zh">早午餐：帕克酒店的诺玛餐厅</div>
+          <div class="event-tip">Iconic PS brunch spot · Beautiful grounds · Splurge-worthy!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Normas+Parker+Palm+Springs+4200+E+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Head to Airport, Return Car</div>
+          <div class="event-name-zh">前往机场，还车</div>
+          <div class="event-tip">PSP is close — only 10 min from downtown</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+International+Airport+3400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly PSP → SEA, Arrive ~6:30 PM</div>
+          <div class="event-name-zh">飞回西雅图，约6:30 PM到达</div>
+          <div class="event-tip">Ethan naps on the plane · Home sweet home!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+International+Airport+3400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Full Energy Mode</div>
+    <div class="tip-row">
+      <span>Book ahead:</span> Aerial Tramway tickets, Copley's dinner, Workshop Kitchen + Bar<br>
+      <span>With Ethan:</span> Sunscreen + hat essential · Stroller for zoo & canyons · Pool toys from hotel<br>
+      <span>妈妈注意：</span> 缆车安全适合孕妇，但山顶较冷请带外套 · 峡谷步道平坦舒适 · 多喝水防脱水
+    </div>
+  </div>
+</div>
+
+<!-- ── MID ENERGY ── -->
+<div class="agenda-container" id="mode-mid">
+  <div class="mode-header">
+    <div class="mode-title-en">Comfortable Pace</div>
+    <div class="mode-title-zh">舒适节奏版</div>
+    <div class="mode-desc">Relaxed but fulfilling · Pool-centered · Ideal for pregnancy comfort in desert heat</div>
+  </div>
+  <div class="days-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Friday</div><div class="day-label-zh">第一天 · 周五</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">10:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Later Flight SEA → PSP</div>
+          <div class="event-name-zh">稍晚航班飞往棕榈泉</div>
+          <div class="event-tip">No early wake-up · Arrive early afternoon</div>
+          <a class="map-link" href="https://maps.google.com/?q=Seattle-Tacoma+International+Airport+SEA+17801+International+Blvd+SeaTac+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Arrive PSP, Pick Up Car</div>
+          <div class="event-name-zh">到达棕榈泉，取车</div>
+          <div class="event-tip">Quick airport · Straight to hotel</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+International+Airport+3400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Hilton Palm Springs</div>
+          <div class="event-name-zh">入住希尔顿棕榈泉</div>
+          <div class="event-tip">Diamond early check-in! Settle into the room</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hilton+Palm+Springs+Resort+400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Pool All Afternoon</div>
+          <div class="event-name-zh">泳池玩一下午</div>
+          <div class="event-tip">Desert sun + resort pool = heaven · Kid pool for Ethan</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Easy Dinner: Las Casuelas Terraza</div>
+          <div class="event-name-zh">轻松晚餐：露台墨西哥餐厅</div>
+          <div class="event-tip">Short walk from hotel · Kid-friendly · No fuss</div>
+          <a class="map-link" href="https://maps.google.com/?q=Las+Casuelas+Terraza+222+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Saturday</div><div class="day-label-zh">第二天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Take your time · No rush today</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">The Living Desert Zoo (3 hrs)</div>
+          <div class="event-name-zh">活沙漠动物园（3小时）</div>
+          <div class="event-tip">Giraffe feeding! Go early before it gets hot · Stroller-friendly</div>
+          <a class="map-link" href="https://maps.google.com/?q=The+Living+Desert+Zoo+and+Gardens+47900+Portola+Ave+Palm+Desert+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Wilma & Frieda's Cafe</div>
+          <div class="event-name-zh">午餐：威尔玛和弗丽达咖啡馆</div>
+          <div class="event-tip">Nearby in Palm Desert · Hearty & delicious</div>
+          <a class="map-link" href="https://maps.google.com/?q=Wilma+and+Friedas+Cafe+73575+El+Paseo+Palm+Desert+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Hotel Pool + Nap Afternoon</div>
+          <div class="event-name-zh">酒店泳池 + 午睡时间</div>
+          <div class="event-tip">Ethan naps · Cora rests · Jason pool time</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Casual Dinner: Lulu California Bistro</div>
+          <div class="event-name-zh">轻松晚餐：露露加州小酒馆</div>
+          <div class="event-tip">Patio seating · Relaxed vibe · Walk from hotel</div>
+          <a class="map-link" href="https://maps.google.com/?q=Lulu+California+Bistro+200+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 3 — Sunday</div><div class="day-label-zh">第三天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Slow morning · Let Ethan play</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Indian Canyons — Easy Walk</div>
+          <div class="event-name-zh">印第安峡谷轻松散步</div>
+          <div class="event-tip">Andreas Canyon loop · Flat & shady · Palm oasis</div>
+          <a class="map-link" href="https://maps.google.com/?q=Indian+Canyons+38520+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: El Jefe at The Saguaro</div>
+          <div class="event-name-zh">午餐：仙人掌酒店的El Jefe</div>
+          <div class="event-tip">Colorful & fun · Quick tacos · Ethan loves the colors</div>
+          <a class="map-link" href="https://maps.google.com/?q=El+Jefe+The+Saguaro+Palm+Springs+1800+E+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Moorten Botanical Garden</div>
+          <div class="event-name-zh">莫尔顿植物园（小巧有趣）</div>
+          <div class="event-tip">Small & quick ~30 min · Quirky cactarium · Great photos</div>
+          <a class="map-link" href="https://maps.google.com/?q=Moorten+Botanical+Garden+1701+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Pool Afternoon</div>
+          <div class="event-name-zh">泳池下午时光</div>
+          <div class="event-tip">Rest & relax · Last full pool day</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">7:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Nice Dinner: Copley's on Palm Canyon</div>
+          <div class="event-name-zh">精致晚餐：科普利花园餐厅</div>
+          <div class="event-tip">Last night treat · Garden setting · Reserve ahead</div>
+          <a class="map-link" href="https://maps.google.com/?q=Copleys+on+Palm+Canyon+621+N+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 4 — Monday</div><div class="day-label-zh">第四天 · 周一</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Sleep In + Late Breakfast</div>
+          <div class="event-name-zh">睡到自然醒 + 晚早餐</div>
+          <div class="event-tip">No alarm clock · Enjoy last morning</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Children's Discovery Museum (~1 hr)</div>
+          <div class="event-name-zh">儿童探索博物馆（约1小时）</div>
+          <div class="event-tip">Quick fun stop for Ethan · Hands-on play</div>
+          <a class="map-link" href="https://maps.google.com/?q=Childrens+Discovery+Museum+of+the+Desert+71701+Gerald+Ford+Dr+Rancho+Mirage+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Early Lunch Before Flight</div>
+          <div class="event-name-zh">早午餐</div>
+          <div class="event-tip">Quick bite near museum or airport area</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Return Car, Head to Airport</div>
+          <div class="event-name-zh">还车，前往机场</div>
+          <div class="event-tip">Easy breezy — PSP is tiny</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+International+Airport+3400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly PSP → SEA, Arrive ~6:30 PM</div>
+          <div class="event-name-zh">飞回西雅图，约6:30 PM到家</div>
+          <div class="event-tip">Trip complete · Memories made!</div>
+        </div></div>
+
+      </div>
+    </div>
+
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Comfortable Pace</div>
+    <div class="tip-row">
+      <span>Best choice for:</span> Pregnancy-safe comfort · Ethan's nap schedule · Desert heat management<br>
+      <span>Book ahead:</span> Copley's dinner (popular!) · Living Desert Zoo tickets online<br>
+      <span>适合人群：</span> 孕期妈妈避暑首选，以泳池为中心，每天只安排一个主要活动
+    </div>
+  </div>
+</div>
+
+<!-- ── LOW ENERGY ── -->
+<div class="agenda-container" id="mode-chill">
+  <div class="mode-header">
+    <div class="mode-title-en">Low-Key & Slow</div>
+    <div class="mode-title-zh">躺平慢游版</div>
+    <div class="mode-desc">Pool life is the best life · Zero pressure · Perfect for hot days & tired bodies</div>
+  </div>
+  <div class="days-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Friday</div><div class="day-label-zh">第一天 · 周五</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Midday Flight SEA → PSP</div>
+          <div class="event-name-zh">中午航班飞往棕榈泉</div>
+          <div class="event-tip">Sleep in · Easy morning · Arrive ~2 PM</div>
+          <a class="map-link" href="https://maps.google.com/?q=Seattle-Tacoma+International+Airport+SEA+17801+International+Blvd+SeaTac+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Hilton Palm Springs</div>
+          <div class="event-name-zh">入住希尔顿棕榈泉</div>
+          <div class="event-tip">Diamond check-in · Drop bags · Swimsuits on!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Hilton+Palm+Springs+Resort+400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Pool + Cabana All Afternoon</div>
+          <div class="event-name-zh">泳池 + 凉亭一整个下午</div>
+          <div class="event-tip">Desert pool vibes · Ethan splashes · Parents relax</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Room Service Dinner</div>
+          <div class="event-name-zh">客房送餐晚餐</div>
+          <div class="event-tip">Zero effort · Eat in robes · Ethan's bedtime after</div>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Saturday</div><div class="day-label-zh">第二天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">No rush · Coffee & waffles</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Living Desert Zoo — Morning Only</div>
+          <div class="event-name-zh">活沙漠动物园——只逛上午</div>
+          <div class="event-tip">See the giraffes · Leave before noon heat · 2 hrs max</div>
+          <a class="map-link" href="https://maps.google.com/?q=The+Living+Desert+Zoo+and+Gardens+47900+Portola+Ave+Palm+Desert+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch Near Zoo</div>
+          <div class="event-name-zh">动物园附近午餐</div>
+          <div class="event-tip">Grab something easy in Palm Desert</div>
+          <a class="map-link" href="https://maps.google.com/?q=Wilma+and+Friedas+Cafe+73575+El+Paseo+Palm+Desert+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Back to Hotel: Pool + Naps</div>
+          <div class="event-name-zh">回酒店：泳池 + 午睡</div>
+          <div class="event-tip">Everyone recharges · This is the whole point of the trip</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Easy Dinner: Las Casuelas Terraza</div>
+          <div class="event-name-zh">轻松晚餐：露台墨西哥餐厅</div>
+          <div class="event-tip">Walkable · Casual · Done by 7:30</div>
+          <a class="map-link" href="https://maps.google.com/?q=Las+Casuelas+Terraza+222+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 3 — Sunday</div><div class="day-label-zh">第三天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Hotel Breakfast</div>
+          <div class="event-name-zh">酒店早餐</div>
+          <div class="event-tip">Leisurely start · No plans until you're ready</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Palm Canyon Drive Stroll + Shopping</div>
+          <div class="event-name-zh">棕榈峡谷大道闲逛 + 购物</div>
+          <div class="event-tip">Window shopping · Ice cream for Ethan · Browse vintage shops</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Canyon+Drive+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch Out: Lulu California Bistro</div>
+          <div class="event-name-zh">外出午餐：露露加州小酒馆</div>
+          <div class="event-tip">Right on Palm Canyon · Nice patio · Easy with stroller</div>
+          <a class="map-link" href="https://maps.google.com/?q=Lulu+California+Bistro+200+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Pool All Afternoon</div>
+          <div class="event-name-zh">泳池一整个下午</div>
+          <div class="event-tip">This is the vacation · Soak it all in</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Casual Dinner: El Jefe at The Saguaro</div>
+          <div class="event-name-zh">随意晚餐：仙人掌酒店的El Jefe</div>
+          <div class="event-tip">Colorful, fun, easy · Tacos & done</div>
+          <a class="map-link" href="https://maps.google.com/?q=El+Jefe+The+Saguaro+Palm+Springs+1800+E+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 4 — Monday</div><div class="day-label-zh">第四天 · 周一</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Late Breakfast, Pack Up</div>
+          <div class="event-name-zh">晚早餐，收拾行李</div>
+          <div class="event-tip">No rush · Enjoy last desert morning</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Moorten Botanical Garden (optional)</div>
+          <div class="event-name-zh">莫尔顿植物园（可选）</div>
+          <div class="event-tip">Quick 30 min · Only if energy allows · Cool cacti for Ethan</div>
+          <a class="map-link" href="https://maps.google.com/?q=Moorten+Botanical+Garden+1701+S+Palm+Canyon+Dr+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Light Lunch Before Flight</div>
+          <div class="event-name-zh">飞前简单午餐</div>
+          <div class="event-tip">Grab something quick nearby</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Return Car, Head to Airport</div>
+          <div class="event-name-zh">还车，去机场</div>
+          <div class="event-tip">PSP is so easy · Zero stress</div>
+          <a class="map-link" href="https://maps.google.com/?q=Palm+Springs+International+Airport+3400+E+Tahquitz+Canyon+Way+Palm+Springs+CA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Fly Home PSP → SEA</div>
+          <div class="event-name-zh">飞回西雅图</div>
+          <div class="event-tip">Arrive ~6:30 PM · Tanned & relaxed</div>
+        </div></div>
+
+      </div>
+    </div>
+
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Low-Key Mode</div>
+    <div class="tip-row">
+      <span>No advance bookings needed</span> — everything here is walk-in or hotel-based<br>
+      <span>Best for:</span> Hot weather days, third trimester comfort, cranky toddler recovery<br>
+      <span>记住：</span> 泳池就是度假的全部意义，在沙漠阳光下发呆也是一种幸福 ☀️
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e8a050"></div>Food / 餐饮</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6ab8a0"></div>Activity / 活动</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8a7055"></div>Travel / 交通</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8c97a"></div>Hotel / 酒店</div>
+</div>
+
+<script>
+function switchMode(mode, el) {
+  document.querySelectorAll('.agenda-container').forEach(function(c) { c.classList.remove('visible'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('mode-' + mode).classList.add('visible');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

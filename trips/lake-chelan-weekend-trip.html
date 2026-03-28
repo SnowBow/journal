@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lake Chelan Weekend Getaway 谢兰湖周末小游</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Lora', serif; background: #1a1208; min-height: 100vh; padding: 20px 12px 40px; }
+
+  .page-title { text-align: center; color: #e8c97a; font-family: 'Playfair Display', serif; font-size: clamp(18px, 4vw, 28px); font-weight: 900; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .page-subtitle { text-align: center; color: #b8935a; font-family: 'Noto Serif SC', serif; font-size: clamp(13px, 2.5vw, 17px); margin-bottom: 6px; }
+  .hotel-badge { text-align: center; color: #8a7055; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 24px; }
+
+  .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab { padding: 8px 18px; border-radius: 30px; border: 1.5px solid #5a3e20; background: transparent; color: #b8935a; font-family: 'Playfair Display', serif; font-size: 13px; cursor: pointer; transition: all 0.25s; white-space: nowrap; }
+  .tab:hover { border-color: #e8c97a; color: #e8c97a; }
+  .tab.active { background: #e8c97a; border-color: #e8c97a; color: #1a1208; font-weight: 700; }
+
+  .agenda-container { display: none; max-width: 780px; margin: 0 auto; }
+  .agenda-container.visible { display: block; }
+
+  .mode-header { text-align: center; margin-bottom: 20px; }
+  .mode-title-en { font-family: 'Playfair Display', serif; font-size: clamp(20px, 4vw, 30px); font-weight: 900; color: #e8c97a; line-height: 1.2; }
+  .mode-title-zh { font-family: 'Noto Serif SC', serif; font-size: clamp(16px, 3vw, 22px); color: #d4a85a; margin-top: 3px; }
+  .mode-desc { font-size: 13px; color: #8a7055; font-style: italic; margin-top: 6px; }
+
+  .days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 560px) { .days-grid { grid-template-columns: 1fr; } }
+
+  .day-card { background: #231808; border: 1px solid #3a2810; border-radius: 16px; overflow: hidden; }
+  .day-header { padding: 14px 16px 10px; border-bottom: 1px solid #3a2810; background: linear-gradient(135deg, #2e1e0a, #1e1005); }
+  .day-label { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: #e8c97a; letter-spacing: 0.05em; }
+  .day-label-zh { font-family: 'Noto Serif SC', serif; font-size: 13px; color: #b8935a; margin-top: 1px; }
+
+  .timeline { padding: 14px 16px; }
+  .event { display: flex; gap: 10px; margin-bottom: 13px; align-items: flex-start; }
+  .event:last-child { margin-bottom: 0; }
+  .event-time { min-width: 52px; font-size: 11px; color: #b8935a; letter-spacing: 0.04em; padding-top: 2px; font-weight: 600; }
+  .event-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .dot-food { background: #e8a050; }
+  .dot-activity { background: #6ab8a0; }
+  .dot-travel { background: #8a7055; }
+  .dot-hotel { background: #e8c97a; }
+
+  .event-name { font-size: 13px; color: #e8d8b8; font-weight: 600; line-height: 1.3; }
+  .event-name-zh { font-family: 'Noto Serif SC', serif; font-size: 11.5px; color: #a08870; margin-top: 1px; line-height: 1.4; }
+  .event-tip { font-size: 11px; color: #6a5840; font-style: italic; margin-top: 2px; line-height: 1.4; }
+
+  .map-link { display: inline-block; margin-top: 4px; font-size: 11px; color: #6ab8a0; text-decoration: none; }
+  .map-link:hover { color: #e8c97a; text-decoration: underline; }
+
+  .energy-tips { margin-top: 16px; padding: 14px 16px; background: #1e1208; border-radius: 12px; border: 1px dashed #3a2810; }
+  .tips-title { font-family: 'Playfair Display', serif; font-size: 13px; color: #e8c97a; margin-bottom: 8px; }
+  .tip-row { font-size: 12px; color: #8a7055; line-height: 1.8; }
+  .tip-row span { color: #b8935a; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; padding: 12px 16px; background: #1e1208; border-radius: 12px; border: 1px solid #2e1e0a; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8a7055; }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<div class="page-title">🏞️ Lake Chelan Weekend Getaway</div>
+<div class="page-subtitle">谢兰湖周末小游</div>
+<div class="hotel-badge">Campbell's Resort · 2 Days 1 Night · Jason's Family of 4</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchMode('full', this)">🦁 Full Energy 元气满满</button>
+  <button class="tab" onclick="switchMode('mid', this)">🌿 Mid Energy 舒适节奏</button>
+  <button class="tab" onclick="switchMode('chill', this)">🛋️ Low Energy 躺平模式</button>
+</div>
+
+<!-- ── FULL ENERGY ── -->
+<div class="agenda-container visible" id="mode-full">
+  <div class="mode-header">
+    <div class="mode-title-en">Full Energy Adventure</div>
+    <div class="mode-title-zh">元气大爆发版</div>
+    <div class="mode-desc">Max lakeside fun · Wineries + beach + waterpark · Pack sunscreen & swimsuits</div>
+  </div>
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Saturday</div><div class="day-label-zh">第一天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">7:30 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive from Sammamish (~3 hrs via US-2/US-97)</div>
+          <div class="event-name-zh">从家出发，走US-2/US-97，约3小时</div>
+          <div class="event-tip">Snacks & audiobooks ready for Ethan 🎵</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Chelan Riverwalk Park</div>
+          <div class="event-name-zh">谢兰河滨步道公园</div>
+          <div class="event-tip">Playground for Ethan · Lake views · Stretch after the drive</div>
+          <a class="map-link" href="https://maps.google.com/?q=Chelan+Riverwalk+Park+117+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Local Myth Pizza</div>
+          <div class="event-name-zh">午餐：Local Myth 披萨</div>
+          <div class="event-tip">Waterfront patio · Wood-fired pizza · Kid-friendly</div>
+          <a class="map-link" href="https://maps.google.com/?q=Local+Myth+Pizza+122+S+Emerson+St+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Lake Chelan State Park (Discover Pass!)</div>
+          <div class="event-name-zh">谢兰湖州立公园（用Discover Pass！）</div>
+          <div class="event-tip">Beach time · Wading · Stroller-friendly paths · Gorgeous lake</div>
+          <a class="map-link" href="https://maps.google.com/?q=Lake+Chelan+State+Park+7544+S+Lakeshore+Rd+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">3:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Campbell's Resort</div>
+          <div class="event-name-zh">入住 Campbell's 度假酒店</div>
+          <div class="event-tip">Lakefront! Pool + private beach access · Heart of downtown</div>
+          <a class="map-link" href="https://maps.google.com/?q=Campbells+Resort+104+W+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">4:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Resort Pool + Beach Time</div>
+          <div class="event-name-zh">酒店泳池 + 湖边沙滩</div>
+          <div class="event-tip">Heated pool · Sandy beach · Ethan's paradise 🏊</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Vin du Lac Winery</div>
+          <div class="event-name-zh">晚餐：Vin du Lac 酒庄</div>
+          <div class="event-tip">Lake view patio · Great food · Mocktails for Cora 🍇</div>
+          <a class="map-link" href="https://maps.google.com/?q=Vin+du+Lac+Winery+105+Hwy+150+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Sunday</div><div class="day-label-zh">第二天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Breakfast: Apple Cup Cafe</div>
+          <div class="event-name-zh">早餐：苹果杯咖啡馆</div>
+          <div class="event-tip">Legendary pancakes · Local institution · Go early!</div>
+          <a class="map-link" href="https://maps.google.com/?q=Apple+Cup+Cafe+804+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Slidewaters Waterpark OR Riverwalk Trail</div>
+          <div class="event-name-zh">Slidewaters水上乐园 或 河滨步道散步</div>
+          <div class="event-tip">Waterpark if warm · Ethan-friendly kiddie slides · Otherwise stroll the Riverwalk</div>
+          <a class="map-link" href="https://maps.google.com/?q=Slidewaters+102+Waterslide+Dr+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Tsillan Cellars Winery</div>
+          <div class="event-name-zh">Tsillan Cellars 酒庄</div>
+          <div class="event-tip">Stunning Italian-style villa · Grape juice for Ethan · Beautiful grounds</div>
+          <a class="map-link" href="https://maps.google.com/?q=Tsillan+Cellars+3875+Hwy+97A+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Bear Foods Market & Deli</div>
+          <div class="event-name-zh">午餐：Bear Foods 熟食店</div>
+          <div class="event-tip">Fresh & healthy · Great sandwiches · Quick fuel-up</div>
+          <a class="map-link" href="https://maps.google.com/?q=Bear+Foods+Natural+Market+125+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive Home via Leavenworth</div>
+          <div class="event-name-zh">经莱文沃思回家</div>
+          <div class="event-tip">Optional ice cream stop in Leavenworth 🍦 · Scenic route</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:30 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Arrive Home</div>
+          <div class="event-name-zh">到家</div>
+          <div class="event-tip">Ethan naps in car 😴 · Refreshed & recharged</div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Full Energy Mode</div>
+    <div class="tip-row">
+      <span>Bring:</span> Discover Pass for State Park · Swimsuits · Sunscreen · Water shoes<br>
+      <span>With Ethan:</span> Pack stroller · Swim diapers · Snacks · Sun hat<br>
+      <span>妈妈注意：</span> Cora避免水上滑梯，酒庄可以喝无酒精饮品，湖边散步很舒服
+    </div>
+  </div>
+</div>
+
+<!-- ── MID ENERGY ── -->
+<div class="agenda-container" id="mode-mid">
+  <div class="mode-header">
+    <div class="mode-title-en">Comfortable Pace</div>
+    <div class="mode-title-zh">舒适节奏版</div>
+    <div class="mode-desc">Relaxed lakeside vibes · Sleep in a bit · Ideal for pregnancy comfort</div>
+  </div>
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Saturday</div><div class="day-label-zh">第一天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive from Sammamish (~3 hrs)</div>
+          <div class="event-name-zh">从家出发，约3小时</div>
+          <div class="event-tip">Easy morning start · No rush</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Lunch: Local Myth Pizza</div>
+          <div class="event-name-zh">午餐：Local Myth 披萨</div>
+          <div class="event-tip">Waterfront dining · Arrive hungry from the drive</div>
+          <a class="map-link" href="https://maps.google.com/?q=Local+Myth+Pizza+122+S+Emerson+St+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in: Campbell's Resort</div>
+          <div class="event-name-zh">入住 Campbell's 度假酒店</div>
+          <div class="event-tip">Early check-in if available · Drop bags & settle in</div>
+          <a class="map-link" href="https://maps.google.com/?q=Campbells+Resort+104+W+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:30 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Lake Beach + Pool Afternoon</div>
+          <div class="event-name-zh">湖边沙滩 + 泳池悠闲下午</div>
+          <div class="event-tip">Swim, wade, sandcastles · Let Ethan run free 🏖️</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Chelan Riverwalk Stroll</div>
+          <div class="event-name-zh">河滨步道傍晚散步</div>
+          <div class="event-tip">Golden hour by the lake · Stroller-friendly · Lovely views</div>
+          <a class="map-link" href="https://maps.google.com/?q=Chelan+Riverwalk+Park+117+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Dinner: Local Myth Pizza or Resort Dining</div>
+          <div class="event-name-zh">晚餐：披萨或酒店餐厅</div>
+          <div class="event-tip">Keep it easy · No need to drive anywhere</div>
+          <a class="map-link" href="https://maps.google.com/?q=Campbells+Resort+104+W+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Sunday</div><div class="day-label-zh">第二天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">8:30 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Breakfast: Apple Cup Cafe</div>
+          <div class="event-name-zh">早餐：苹果杯咖啡馆</div>
+          <div class="event-tip">Legendary pancakes · Take your time</div>
+          <a class="map-link" href="https://maps.google.com/?q=Apple+Cup+Cafe+804+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Riverwalk Trail Walk</div>
+          <div class="event-name-zh">河滨步道晨间散步</div>
+          <div class="event-tip">Flat & easy · Lake views · Playground for Ethan</div>
+          <a class="map-link" href="https://maps.google.com/?q=Chelan+Riverwalk+Park+117+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">11:00 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Tsillan Cellars Winery Visit</div>
+          <div class="event-name-zh">Tsillan Cellars 酒庄参观</div>
+          <div class="event-tip">Beautiful grounds · Italian villa · Grape juice for Ethan</div>
+          <a class="map-link" href="https://maps.google.com/?q=Tsillan+Cellars+3875+Hwy+97A+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Early Lunch: Bear Foods Market</div>
+          <div class="event-name-zh">早午餐：Bear Foods 熟食店</div>
+          <div class="event-tip">Quick & healthy · Fuel up before the drive</div>
+          <a class="map-link" href="https://maps.google.com/?q=Bear+Foods+Natural+Market+125+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive Home</div>
+          <div class="event-name-zh">驱车回家</div>
+          <div class="event-tip">Back by ~5 PM · Ethan naps in car 😴</div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Comfortable Pace</div>
+    <div class="tip-row">
+      <span>Best choice for:</span> Pregnancy-safe comfort, Ethan's nap schedule, no stress<br>
+      <span>No reservations needed:</span> Everything is walk-in friendly in Chelan<br>
+      <span>适合人群：</span> 孕期妈妈、带幼儿家庭、想在湖边放松不赶行程的大家
+    </div>
+  </div>
+</div>
+
+<!-- ── LOW ENERGY ── -->
+<div class="agenda-container" id="mode-chill">
+  <div class="mode-header">
+    <div class="mode-title-en">Low-Key & Slow</div>
+    <div class="mode-title-zh">躺平慢游版</div>
+    <div class="mode-desc">Zero pressure · Resort + lake vibes · Perfect if tired or just need a break</div>
+  </div>
+  <div class="days-grid">
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 1 — Saturday</div><div class="day-label-zh">第一天 · 周六</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:30 AM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Leisurely Drive Over (~3 hrs)</div>
+          <div class="event-name-zh">悠闲出发，约3小时</div>
+          <div class="event-tip">Stop for snacks along the way if needed</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:30 PM</div><div class="event-dot dot-hotel"></div><div>
+          <div class="event-name">Check in + Lunch at Resort</div>
+          <div class="event-name-zh">入住酒店 + 酒店午餐</div>
+          <div class="event-tip">Campbell's has on-site dining · No driving needed</div>
+          <a class="map-link" href="https://maps.google.com/?q=Campbells+Resort+104+W+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">2:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Pool + Beach All Afternoon</div>
+          <div class="event-name-zh">泳池 + 沙滩，整个下午</div>
+          <div class="event-tip">Heated pool · Sandy lakefront · Nap by the water 🏖️</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">5:00 PM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Sunset Stroll Along the Lake</div>
+          <div class="event-name-zh">湖边看日落散步</div>
+          <div class="event-tip">Golden hour magic · Stroller-friendly · Just vibes</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">6:30 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Casual Dinner at Resort or Nearby</div>
+          <div class="event-name-zh">酒店或附近随便吃晚餐</div>
+          <div class="event-tip">Keep it simple · Early bedtime for everyone</div>
+          <a class="map-link" href="https://maps.google.com/?q=Campbells+Resort+104+W+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+      </div>
+    </div>
+    <div class="day-card">
+      <div class="day-header"><div class="day-label">Day 2 — Sunday</div><div class="day-label-zh">第二天 · 周日</div></div>
+      <div class="timeline">
+
+        <div class="event"><div class="event-time">9:00 AM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Sleep In + Resort Breakfast</div>
+          <div class="event-name-zh">睡到自然醒 + 酒店早餐</div>
+          <div class="event-tip">No alarm needed · Enjoy lakeside morning ☕</div>
+        </div></div>
+
+        <div class="event"><div class="event-time">10:30 AM</div><div class="event-dot dot-activity"></div><div>
+          <div class="event-name">Lakeside Stroll</div>
+          <div class="event-name-zh">湖边漫步</div>
+          <div class="event-tip">Flat & easy walk · Fresh air · Let Ethan explore</div>
+          <a class="map-link" href="https://maps.google.com/?q=Chelan+Riverwalk+Park+117+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">12:00 PM</div><div class="event-dot dot-food"></div><div>
+          <div class="event-name">Light Lunch Before Heading Out</div>
+          <div class="event-name-zh">简单午餐，准备回家</div>
+          <div class="event-tip">Grab sandwiches or snacks for the road</div>
+          <a class="map-link" href="https://maps.google.com/?q=Bear+Foods+Natural+Market+125+E+Woodin+Ave+Chelan+WA" target="_blank">📍 Google Maps</a>
+        </div></div>
+
+        <div class="event"><div class="event-time">1:00 PM</div><div class="event-dot dot-travel"></div><div>
+          <div class="event-name">Drive Home Early — Refreshed!</div>
+          <div class="event-name-zh">早点回家，元气满满</div>
+          <div class="event-tip">Back by ~4 PM · Plenty of rest before the week</div>
+        </div></div>
+
+      </div>
+    </div>
+  </div>
+  <div class="energy-tips">
+    <div class="tips-title">💡 Tips for Low-Key Mode</div>
+    <div class="tip-row">
+      <span>No advance bookings needed</span> — everything here is walk-in friendly<br>
+      <span>Best for:</span> Tired pregnancy days, Ethan cranky mode, just need a change of scenery<br>
+      <span>记住：</span> 就算什么都不做，在湖边发呆也是一种治愈 ☕ 湖光山色自带疗愈
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e8a050"></div>Food / 餐饮</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6ab8a0"></div>Activity / 活动</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8a7055"></div>Travel / 交通</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8c97a"></div>Hotel / 酒店</div>
+</div>
+
+<script>
+function switchMode(mode, el) {
+  document.querySelectorAll('.agenda-container').forEach(function(c) { c.classList.remove('visible'); });
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.getElementById('mode-' + mode).classList.add('visible');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
