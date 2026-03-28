@@ -61,19 +61,32 @@
     transform: translateY(-4px);
     border-color: #e8c97a;
   }
+  .trip-card:hover .card-img img {
+    transform: scale(1.05);
+  }
 
-  .trip-card .card-banner {
-    height: 8px;
-    background: linear-gradient(90deg, #e8c97a, #6ab8a0, #e8a050);
+  .trip-card .card-img {
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+    position: relative;
+  }
+  .trip-card .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .trip-card .card-img .card-emoji-overlay {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 32px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
   }
 
   .trip-card .card-body {
-    padding: 24px;
-  }
-
-  .trip-card .card-emoji {
-    font-size: 36px;
-    margin-bottom: 12px;
+    padding: 20px 24px 24px;
   }
 
   .trip-card .card-title {
@@ -117,7 +130,7 @@
 <body>
 
 <div class="header">
-  <h1>🗺️ Family Travel Journal</h1>
+  <h1>Family Travel Journal</h1>
   <div class="subtitle">家庭旅行日记</div>
   <div class="tagline">Our adventures, one trip at a time</div>
 </div>
@@ -125,9 +138,11 @@
 <div class="trips-grid">
 
   <a class="trip-card" href="trips/leavenworth-family-trip.html">
-    <div class="card-banner"></div>
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1739133302084-fc2a3621467a?w=600&h=340&fit=crop" alt="Leavenworth Bavarian village with Cascade mountains">
+      <div class="card-emoji-overlay">🏔️</div>
+    </div>
     <div class="card-body">
-      <div class="card-emoji">🏔️</div>
       <div class="card-title">Leavenworth Family Getaway</div>
       <div class="card-title-zh">莱文沃思家庭小旅行</div>
       <div class="card-meta">2 Days 1 Night · Hampton Inn & Suites</div>
@@ -136,9 +151,11 @@
   </a>
 
   <a class="trip-card" href="trips/san-diego-family-trip.html">
-    <div class="card-banner"></div>
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1635336650767-05e3299594d5?w=600&h=340&fit=crop" alt="La Jolla coastline with ocean cliffs and palm trees">
+      <div class="card-emoji-overlay">🌊</div>
+    </div>
     <div class="card-body">
-      <div class="card-emoji">🌊</div>
       <div class="card-title">San Diego Family Escape</div>
       <div class="card-title-zh">圣地亚哥家庭度假</div>
       <div class="card-meta">4 Days 3 Nights · Conrad San Diego</div>
@@ -147,9 +164,11 @@
   </a>
 
   <a class="trip-card" href="trips/palm-springs-family-trip.html">
-    <div class="card-banner"></div>
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1651527523857-8b84d4f1ef4b?w=600&h=340&fit=crop" alt="Palm Springs palm tree lined road with desert mountains">
+      <div class="card-emoji-overlay">🌴</div>
+    </div>
     <div class="card-body">
-      <div class="card-emoji">🌴</div>
       <div class="card-title">Palm Springs Desert Retreat</div>
       <div class="card-title-zh">棕榈泉沙漠度假</div>
       <div class="card-meta">4 Days 3 Nights · Hilton Palm Springs</div>
@@ -158,9 +177,11 @@
   </a>
 
   <a class="trip-card" href="trips/lake-chelan-weekend-trip.html">
-    <div class="card-banner"></div>
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1665194653050-49b820142589?w=600&h=340&fit=crop" alt="Sunset over Lake Chelan with mountains">
+      <div class="card-emoji-overlay">🛶</div>
+    </div>
     <div class="card-body">
-      <div class="card-emoji">🛶</div>
       <div class="card-title">Lake Chelan Weekend Getaway</div>
       <div class="card-title-zh">谢兰湖周末小游</div>
       <div class="card-meta">2 Days 1 Night · Campbell's Resort</div>
@@ -171,8 +192,7 @@
   <!-- To add a new trip:
        1. Drop your trip HTML file into the trips/ folder
        2. Copy a <a class="trip-card"> block above and update:
-          - href to point to your new file
-          - emoji, title, subtitle, meta, and description
+          - href, image src/alt, emoji, title, subtitle, meta, and description
        3. Commit and push — GitHub Pages will update automatically -->
 
 </div>
